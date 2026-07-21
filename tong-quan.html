@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông tin tổng quan - Công trình Mùa hè Xanh UEL</title>
+  <link rel="icon" type="image/png" href="Huy_Hiệu_Đoàn.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="home.css?v=78">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <img src="logo.png" alt="Logo" class="logo-img">
+        
+      </div>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="tong-quan.html" class="active">Giới thiệu chung</a></li>
+        <li><a href="cam-nang.html">Cẩm nang du lịch</a></li>
+        <li><a href="cam-nang-so.html">Cẩm nang số</a></li>
+        <li><a href="hinh-anh.html">Hình ảnh</a></li>
+        <li><a href="index.html#lien-he">Liên hệ</a></li>
+      </ul>
+      <div class="nav-right-actions">
+        <button class="lang-toggle-btn" onclick="toggleLang()" title="Switch language">
+          <i class="fas fa-globe"></i> <span id="lang-label">EN</span>
+        </button>
+        <button class="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Banner Cover -->
+  <div class="page-banner">
+    <h1>THÔNG TIN TỔNG QUAN</h1>
+    <p>Khám phá vị trí, lịch sử, con người và tiềm năng kinh tế xã đảo Thạnh An</p>
+  </div>
+
+  <div class="container" style="max-width: 1200px; margin: 40px auto; padding: 0 20px;">
+    
+    <!-- ROW 1: 3 TOP CARDS GRID (EXACT MATCH TO REFERENCE SCREENSHOT) -->
+    <div class="overview-top-3cards">
+      <!-- Card 1: Vị trí -->
+      <div class="top-info-card card-teal-line">
+        <div class="card-head-row">
+          <div class="info-badge-icon badge-teal"><i class="fas fa-map-marker-alt"></i></div>
+          <div class="head-titles">
+            <h3>Vị trí</h3>
+            <span class="sub-dot-label dot-teal">• THÔNG TIN CƠ BẢN</span>
+          </div>
+        </div>
+        <p class="card-desc-text">Xã đảo thuộc TP.HCM, cách trung tâm TP.HCM khoảng 70 km.</p>
+      </div>
+
+      <!-- Card 2: Dân số -->
+      <div class="top-info-card card-cyan-line">
+        <div class="card-head-row">
+          <div class="info-badge-icon badge-cyan"><i class="fas fa-user-friends"></i></div>
+          <div class="head-titles">
+            <h3>Dân số</h3>
+            <span class="sub-dot-label dot-cyan">• THÔNG TIN CƠ BẢN</span>
+          </div>
+        </div>
+        <p class="card-desc-text">Khoảng 26.054 cư dân sinh sống, gồm 3 ấp: Thạnh Bình, Thạnh Hòa, Thiềng Liềng.</p>
+      </div>
+
+      <!-- Card 3: Đặc trưng -->
+      <div class="top-info-card card-amber-line">
+        <div class="card-head-row">
+          <div class="info-badge-icon badge-amber"><i class="fas fa-sun"></i></div>
+          <div class="head-titles">
+            <h3>Đặc trưng</h3>
+            <span class="sub-dot-label dot-amber">• ĐIỂM NỔI BẬT</span>
+          </div>
+        </div>
+        <p class="card-desc-text">Nổi bật với làng chài ven biển, nghề biển, làm muối và nhịp sống mộc mạc.</p>
+      </div>
+    </div>
+
+    <!-- ROW 2: LỊCH SỬ VÀ CON NGƯỜI (TEAL THEME BOX) -->
+    <div class="overview-block-box box-teal-left">
+      <div class="box-left-content">
+        <div class="box-head-title">
+          <div class="box-icon-ring ring-teal"><i class="fas fa-book-open"></i></div>
+          <h2>Lịch sử và Con người</h2>
+        </div>
+        <p class="box-desc-p">Thạnh An gắn với quá trình khai phá vùng cửa biển và đời sống của cộng đồng cư dân ven biển. Người dân nơi đây hiền hòa, chân chất, gắn bó với biển và vẫn giữ được nét sinh hoạt mộc mạc của một xã đảo truyền thống.</p>
+        <div class="tag-pills-wrap">
+          <span class="tag-pill pill-teal">• Xã đảo TP.HCM</span>
+          <span class="tag-pill pill-teal">• Làng chài truyền thống</span>
+          <span class="tag-pill pill-teal">• 3 ấp đảo</span>
+          <span class="tag-pill pill-teal">• Tinh thần cộng đồng</span>
+        </div>
+      </div>
+
+      <div class="box-right-sidebar">
+        <div class="side-stat-row">
+          <div class="side-stat-icon"><i class="fas fa-users"></i></div>
+          <div class="side-stat-val">26.054+</div>
+          <div class="side-stat-lbl">Cư dân sinh sống</div>
+        </div>
+        <div class="side-stat-row">
+          <div class="side-stat-icon"><i class="fas fa-store-alt"></i></div>
+          <div class="side-stat-val">3 ấp đảo</div>
+          <div class="side-stat-lbl">Thạnh Bình, Thạnh Hòa, Thiềng Liềng</div>
+        </div>
+        <div class="side-stat-row">
+          <div class="side-stat-icon"><i class="fas fa-heart"></i></div>
+          <div class="side-stat-val">Hiền hòa</div>
+          <div class="side-stat-lbl">Chân chất, gắn bó với biển</div>
+        </div>
+        <div class="side-stat-row">
+          <div class="side-stat-icon"><i class="fas fa-users-cog"></i></div>
+          <div class="side-stat-val">Cộng đồng</div>
+          <div class="side-stat-lbl">Đoàn kết, nghĩa tình</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 3: TỰ NHIÊN & KINH TẾ (BLUE THEME BOX) -->
+    <div class="overview-block-box box-blue-left">
+      <div class="box-left-content">
+        <div class="box-head-title">
+          <div class="box-icon-ring ring-blue"><i class="fas fa-water"></i></div>
+          <h2>Tự nhiên & Kinh tế</h2>
+        </div>
+        <p class="box-desc-p">Thạnh An nằm trong vùng cửa sông – ven biển, có hệ thống kênh rạch, bãi bồi và cảnh quan sinh thái đặc trưng. Kinh tế địa phương chủ yếu dựa vào thủy sản, làm muối, vận tải đường thủy và du lịch cộng đồng.</p>
+        <div class="tag-pills-wrap">
+          <span class="tag-pill pill-blue">• Thủy sản</span>
+          <span class="tag-pill pill-blue">• Làm muối</span>
+          <span class="tag-pill pill-blue">• Rừng ngập mặn</span>
+          <span class="tag-pill pill-blue">• Du lịch cộng đồng</span>
+          <span class="tag-pill pill-blue">• Dịch vụ địa phương</span>
+        </div>
+      </div>
+
+      <div class="box-right-pillars">
+        <div class="pillar-mini-card">
+          <div class="pillar-icon"><i class="fas fa-fish"></i></div>
+          <h4>Thế mạnh</h4>
+          <p>Thủy sản dồi dào</p>
+        </div>
+        <div class="pillar-mini-card">
+          <div class="pillar-icon"><i class="fas fa-mountain"></i></div>
+          <h4>Sinh kế</h4>
+          <p>Làm muối, vận tải đường thủy</p>
+        </div>
+        <div class="pillar-mini-card">
+          <div class="pillar-icon"><i class="fas fa-tree"></i></div>
+          <h4>Sinh thái</h4>
+          <p>Rừng ngập mặn, bãi bồi</p>
+        </div>
+        <div class="pillar-mini-card">
+          <div class="pillar-icon"><i class="fas fa-users"></i></div>
+          <h4>Du lịch</h4>
+          <p>Du lịch cộng đồng, đặc sắc địa phương</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="subpage-footer">
+    <div class="subpage-footer-content">
+      <p>© 2026 Công trình Mùa hè Xanh UEL - Đảo Thạnh An. Bản quyền thuộc về Đội hình Sắc màu Văn hóa.</p>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="home.js?v=78"></script>
+</body>
+</html>

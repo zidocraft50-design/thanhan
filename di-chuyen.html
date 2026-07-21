@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cách di chuyển - Xã Đảo Thạnh An</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="home.css?v=78">
+  
+  <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --accent: #f59e0b;
+      --text-dark: #1a2332;
+      --text-medium: #4a5568;
+      --text-light: #7f8c8d;
+      --bg-white: #ffffff;
+      --bg-light: #f0f5fb;
+      --bg-section: #f8fafd;
+      --border: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(13,148,136,0.08);
+      --shadow-md: 0 8px 30px rgba(13,148,136,0.1);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+    }
+
+    
+
+    
+
+    
+    
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+
+    .timeline {
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .timeline::after {
+      content: '';
+      position: absolute;
+      width: 4px;
+      background-color: var(--primary-light);
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      margin-left: -2px;
+      border-radius: 2px;
+    }
+
+    .timeline-step {
+      padding: 10px 40px;
+      position: relative;
+      background-color: inherit;
+      width: 50%;
+      box-sizing: border-box;
+    }
+
+    .timeline-step:nth-child(odd) { left: 0; }
+    .timeline-step:nth-child(even) { left: 50%; }
+
+    .timeline-icon {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      right: -25px;
+      background-color: var(--primary);
+      border: 4px solid var(--bg-white);
+      top: 15px;
+      border-radius: 50%;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+    }
+    .timeline-step:nth-child(even) .timeline-icon {
+      left: -25px;
+    }
+
+    .timeline-content {
+      padding: 20px;
+      background: var(--bg-white);
+      position: relative;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+    .timeline-content h3 { color: var(--primary-dark); margin-top: 0; }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 40px;
+    }
+    .schedule-card {
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      padding: 25px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media screen and (max-width: 768px) {
+      .timeline::after { left: 31px; }
+      .timeline-step { width: 100%; padding-left: 70px; padding-right: 25px; }
+      .timeline-step:nth-child(even) { left: 0%; }
+      .timeline-icon { left: 6px !important; }
+      .schedule-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <img src="logo.png" alt="Logo" class="logo-img">
+        
+      </div>
+                        <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="tong-quan.html">Giới thiệu chung</a></li>
+        <li><a href="cam-nang.html">Cẩm nang du lịch</a></li>
+        <li><a href="cam-nang-so.html">Cẩm nang số</a></li>
+        <li><a href="hinh-anh.html">Hình ảnh</a></li>
+        <li><a href="index.html#lien-he">Liên hệ</a></li>
+      </ul>
+      <div class="nav-right-actions">
+        <button class="lang-toggle-btn" onclick="toggleLang()"><i class="fas fa-globe"></i> <span id="lang-label">EN</span></button>
+        <button class="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-banner">
+    <h1>Cách di chuyển</h1>
+    
+  </div>
+
+  <div class="container" style="max-width:1140px; margin:40px auto; padding:0 20px;">
+    <div class="travel-guide-wrapper">
+      <h2 class="guide-main-title">CÁCH DI CHUYỂN</h2>
+      <p class="guide-subtitle">Lộ trình tổng quát từ TP.HCM đến đảo Thạnh An</p>
+
+      <!-- Table 1: Route Summary Table (Dark Teal Header + Step Badges) -->
+      <div class="route-table-container">
+        <div class="responsive-table-scroll">
+          <table class="route-custom-table">
+            <thead>
+              <tr>
+                <th style="width: 32%;">CHẶNG</th>
+                <th style="width: 43%;">CHI TIẾT</th>
+                <th style="width: 25%;">GIÁ/VÉ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="step-col-box">
+                    <span class="num-step-circle">01</span>
+                    <div class="step-route-info">
+                      <i class="fas fa-map-marker-alt route-icon"></i>
+                      <span><strong>TP.HCM ➔ Phà Bình Khánh</strong></span>
+                    </div>
+                  </div>
+                </td>
+                <td>43B Rừng Sác, xã Bình Khánh</td>
+                <td>
+                  Xe máy 1 người: <strong>7.000đ</strong><br>
+                  Xe máy 2 người: <strong>9.000đ</strong>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="step-col-box">
+                    <span class="num-step-circle">02</span>
+                    <div class="step-route-info">
+                      <i class="fas fa-ship route-icon"></i>
+                      <span><strong>Phà Bình Khánh ➔ Bến phà Tắc Suất</strong></span>
+                    </div>
+                  </div>
+                </td>
+                <td>~43km đường Rừng Sác (1 tiếng xe máy; đường thẳng, dễ đi)</td>
+                <td>-</td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="step-col-box">
+                    <span class="num-step-circle">03</span>
+                    <div class="step-route-info">
+                      <i class="fas fa-ticket-alt route-icon"></i>
+                      <span><strong>Gửi xe tại bến phà Tắc Suất</strong></span>
+                    </div>
+                  </div>
+                </td>
+                <td>Các quán nước gần bến</td>
+                <td>
+                  Qua đêm: <strong>20.000đ</strong><br>
+                  1 ngày: <strong>10.000đ</strong>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="step-col-box">
+                    <span class="num-step-circle">04</span>
+                    <div class="step-route-info">
+                      <i class="fas fa-ship route-icon"></i>
+                      <span><strong>Bến phà Tắc Suất ➔ Đảo Thạnh An</strong></span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  Mua vé phà, lên phà sang đảo<br>
+                  <span class="schedule-pill-light"><i class="far fa-clock"></i> Lịch phà: 6:30, 9:00, 10:30, 12:00, 14:00, 17:00</span>
+                </td>
+                <td><span class="big-price-teal">20.000đ/người</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 2: LỰA CHỌN PHƯƠNG TIỆN DI CHUYỂN -->
+      <div class="section-sub-header">
+        <i class="fas fa-compass sub-header-icon"></i>
+        <h3>LỰA CHỌN PHƯƠNG TIỆN DI CHUYỂN</h3>
+      </div>
+      
+      <div class="vehicles-grid-2col">
+        <!-- Vehicle 1: Xe máy -->
+        <div class="vehicle-card card-motorbike">
+          <span class="ribbon-recommend">KHUYẾN KHÍCH</span>
+          <div class="vehicle-card-header">
+            <div class="vehicle-icon-ring ring-green"><i class="fas fa-motorcycle"></i></div>
+            <h4>Xe máy (khuyến khích)</h4>
+          </div>
+          <div class="vehicle-pro-con">
+            <div class="point-row pro-point">
+              <span class="pro-icon"><i class="fas fa-thumbs-up"></i></span>
+              <p><strong>Ưu điểm:</strong> Chủ động thời gian, tiết kiệm chi phí, dễ gửi xe</p>
+            </div>
+            <div class="point-row con-point">
+              <span class="con-icon"><i class="fas fa-minus-circle"></i></span>
+              <p><strong>Nhược điểm:</strong> Cần sức khỏe, tự lái, trời nắng và mưa ảnh hưởng</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vehicle 2: Xe buýt -->
+        <div class="vehicle-card card-bus">
+          <div class="vehicle-card-header">
+            <div class="vehicle-icon-ring ring-blue"><i class="fas fa-bus"></i></div>
+            <h4>Xe buýt (Tiết kiệm cho Học sinh - Sinh viên)</h4>
+          </div>
+          <div class="vehicle-pro-con">
+            <div class="point-row pro-point">
+              <span class="pro-icon"><i class="fas fa-check-circle"></i></span>
+              <p><strong>Ưu điểm:</strong> An toàn, mát mẻ, có chính sách trợ giá cho Học sinh - Sinh viên</p>
+            </div>
+            <div class="point-row con-point">
+              <span class="con-icon"><i class="fas fa-minus-circle"></i></span>
+              <p><strong>Nhược điểm:</strong> Cần đổi tuyến tại phà Bình Khánh, thời gian di chuyển lâu hơn xe máy (~2 tiếng)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: CHI TIẾT CÁC TUYẾN XE BUÝT ĐẾN BẾN TẮC SUẤT -->
+      <div class="section-sub-header" style="margin-top: 35px;">
+        <i class="fas fa-route sub-header-icon" style="color:#0284c7;"></i>
+        <h3>CHI TIẾT CÁC TUYẾN XE BUÝT ĐẾN BẾN TẮC SUẤT (CẦN GIỜ)</h3>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px;">
+        <!-- Bus Route 1 -->
+        <div style="background:#ffffff; border-radius:14px; padding:22px; border:1px solid #e0f2fe; box-shadow:0 4px 15px rgba(2,132,199,0.06);">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <span style="background:#0284c7; color:white; padding:4px 12px; border-radius:20px; font-weight:800; font-size:0.9rem;">Tuyến 20 + 90</span>
+            <span style="color:#0369a1; font-weight:700; font-size:0.85rem;"><i class="fas fa-star" style="color:#f59e0b;"></i> PHỔ BIẾN NHẤT</span>
+          </div>
+          <h4 style="margin:0 0 10px 0; color:#0f172a; font-size:1.05rem;">Bến Thành ➔ Phà Bình Khánh ➔ Bến Tắc Suất</h4>
+          <ul style="margin:0; padding-left:18px; font-size:0.9rem; color:#475569; line-height:1.6;">
+            <li><strong>Chặng 1 (Xe buýt 20):</strong> Bến Thành ➔ Bến phà Bình Khánh (10-15 phút/chuyến).</li>
+            <li><strong>Qua phà Bình Khánh:</strong> Qua phà bằng đường bộ hành.</li>
+            <li><strong>Chặng 2 (Xe buýt 90):</strong> Phà Bình Khánh ➔ Bến xe Tắc Suất (30-45 phút/chuyến, chuyến cuối 18:30). *Xuống bến Tắc Suất đi phà sang Thạnh An!*</li>
+          </ul>
+        </div>
+
+        <!-- Bus Route 2 -->
+        <div style="background:#ffffff; border-radius:14px; padding:22px; border:1px solid #e0f2fe; box-shadow:0 4px 15px rgba(2,132,199,0.06);">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <span style="background:#0369a1; color:white; padding:4px 12px; border-radius:20px; font-weight:800; font-size:0.9rem;">Tuyến 75</span>
+            <span style="color:#64748b; font-weight:700; font-size:0.85rem;">XE BUÝT TỐC HÀNH</span>
+          </div>
+          <h4 style="margin:0 0 10px 0; color:#0f172a; font-size:1.05rem;">Sài Gòn (Bến Thành) ➔ Cần Thạnh (Tắc Suất)</h4>
+          <ul style="margin:0; padding-left:18px; font-size:0.9rem; color:#475569; line-height:1.6;">
+            <li><strong>Tuyến xe buýt tốc hành:</strong> Chạy thẳng từ Công viên 23/9 (Bến Thành) xuống thẳng Bến xe Tắc Suất.</li>
+            <li><strong>Thời gian chạy:</strong> 05:00 - 17:30 (Khoảng 3-4 chuyến/ngày).</li>
+            <li><strong>Đặc điểm:</strong> Phù hợp cho hành khách muốn đi thẳng không phải đổi xe.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Section 3: LƯU Ý KHI DI CHUYỂN -->
+      <div class="section-sub-header">
+        <span class="exclamation-badge">!</span>
+        <h3>LƯU Ý KHI DI CHUYỂN</h3>
+      </div>
+
+      <div class="notes-stack-rows">
+        <div class="row-note-item note-theme-orange">
+          <div class="note-circle-icon"><i class="far fa-clock"></i></div>
+          <div class="note-desc-text">
+            <strong>Không nên đi chuyến phà 17g00 về</strong> vì đường Rừng Sác tối, ít đèn, khó đi.
+          </div>
+        </div>
+        <div class="row-note-item note-theme-green">
+          <div class="note-circle-icon"><i class="far fa-money-bill-alt"></i></div>
+          <div class="note-desc-text">
+            <strong>Chuẩn bị tiền tiền mặt</strong> để mua vé phà, ăn uống, chi tiêu trên đảo.
+          </div>
+        </div>
+        <div class="row-note-item note-theme-blue">
+          <div class="note-circle-icon"><i class="far fa-user"></i></div>
+          <div class="note-desc-text">
+            <strong>Nếu bị say sóng</strong>, nên chuẩn bị sẵn thuốc chống say.
+          </div>
+        </div>
+        <div class="row-note-item note-theme-purple">
+          <div class="note-circle-icon"><i class="far fa-calendar-alt"></i></div>
+          <div class="note-desc-text">
+            <strong>Hỏi kỹ bác tài phà trước khi lên</strong>, tránh lộn nhầm phà đi Vũng Tàu.
+          </div>
+        </div>
+        <div class="row-note-item note-theme-pink">
+          <div class="note-circle-icon"><i class="far fa-id-card"></i></div>
+          <div class="note-desc-text">
+            <strong>Mang theo thẻ sinh viên</strong> để được trợ giá vé xe buýt (nếu có).
+          </div>
+        </div>
+        <div class="row-note-item note-theme-yellow">
+          <div class="note-circle-icon"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="note-desc-text">
+            <strong>Xe buýt ít chuyến</strong>, nên đi xe cá nhân sẽ chủ động hơn.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+        <footer class="subpage-footer">
+    <div class="subpage-footer-content">
+      <p>© 2026 Công trình Mùa hè Xanh UEL - Đảo Thạnh An. Bản quyền thuộc về Đội hình Sắc màu Văn hóa.</p>
+    </div>
+  </footer>
+
+  <script>
+    firebase.initializeApp({
+      apiKey: "AIzaSyAtKb9xhGcgQI1tCJr9VulHsdzoeNvsC_4",
+      authDomain: "cttnyouthuel2526.firebaseapp.com",
+      projectId: "cttnyouthuel2526",
+      storageBucket: "cttnyouthuel2526.firebasestorage.app",
+      messagingSenderId: "1018178134599",
+      appId: "1:1018178134599:web:d40715d06886c723350762"
+    });
+    
+    let currentLang = 'VI';
+    function toggleLang() {
+      currentLang = currentLang === 'VI' ? 'EN' : 'VI';
+      document.getElementById('lang-label').innerText = currentLang;
+    }
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="home.js?v=78"></script>
+</body>
+</html>

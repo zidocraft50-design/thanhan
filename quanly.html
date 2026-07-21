@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ Thống Quản Trị Nội Dung CMS - Xã Đảo Thạnh An</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="home.css?v=59">
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --accent: #f59e0b;
+      --text-dark: #0f172a;
+      --bg-light: #f8fafc;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f1f5f9;
+      color: var(--text-dark);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    /* Header Nav Bar */
+    .cms-navbar {
+      background: #0f172a;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .cms-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cms-brand img { height: 45px; }
+    .cms-brand h1 { margin: 0; font-size: 1.15rem; font-weight: 800; color: #38bdf8; }
+
+    .cms-container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* Auth Card (When not logged in) */
+    .login-wrapper {
+      max-width: 450px;
+      margin: 60px auto;
+      background: white;
+      border-radius: 20px;
+      padding: 40px 35px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+      text-align: left;
+    }
+    .input-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #334155;
+    }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+      box-sizing: border-box;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+    .btn-submit:hover { background: #0369a1; }
+
+    /* Dashboard Layout */
+    .cms-dashboard { display: none; }
+
+    /* Navigation Tabs */
+    .cms-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      background: white;
+      padding: 8px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .cms-tab-btn {
+      background: transparent;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cms-tab-btn:hover { color: #0284c7; background: #f0f9ff; }
+    .cms-tab-btn.active {
+      background: #0284c7;
+      color: white;
+      box-shadow: 0 4px 12px rgba(2,132,199,0.25);
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* Cards & Form Panels */
+    .panel-card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+      margin-bottom: 25px;
+      border: 1px solid #e2e8f0;
+    }
+    .panel-title {
+      margin: 0 0 20px 0;
+      color: #0369a1;
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid #e0f2fe;
+      padding-bottom: 12px;
+    }
+
+    /* Grid for List Items */
+    .cms-items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .cms-item-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      position: relative;
+    }
+    .cms-item-img {
+      height: 160px;
+      width: 100%;
+      object-fit: cover;
+    }
+    .cms-item-body {
+      padding: 15px;
+    }
+    .cms-item-title {
+      margin: 0 0 6px 0;
+      font-weight: 800;
+      color: #0f172a;
+      font-size: 1.05rem;
+    }
+    .cms-item-meta {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    .btn-delete {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-delete:hover { background: #dc2626; }
+  </style>
+</head>
+<body>
+
+  <!-- Top CMS Header -->
+  <header class="cms-navbar">
+    <div class="cms-brand">
+      <img src="logo.png" alt="Logo">
+      <h1>HỆ THỐNG QUẢN TRỊ NỘI DUNG CMS</h1>
+    </div>
+    <div>
+      <a href="index.html" onclick="localStorage.setItem('admin_logged_in', 'true')" style="color:white; text-decoration:none; font-weight:700; font-size:0.9rem; margin-right:15px;"><i class="fas fa-external-link-alt"></i> Xem Website</a>
+      <button id="logout-btn" onclick="doLogout()" style="display:none; background:#ef4444; color:white; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; cursor:pointer;"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+    </div>
+  </header>
+
+  <div class="cms-container">
+    
+    <!-- 1. LOGIN FORM (Shown when unauthenticated) -->
+    <div id="login-wrapper" class="login-wrapper">
+      <h2 style="color:#0369a1; margin:0 0 10px 0; font-weight:800;">ĐĂNG NHẬP QUẢN TRỊ</h2>
+      <p style="color:#64748b; font-size:0.9rem; margin-bottom:25px;">Nhập tài khoản để quản lý nội dung & địa điểm</p>
+
+      <div id="error-msg" style="color:#ef4444; background:#fef2f2; border:1px solid #fecaca; padding:10px; border-radius:8px; font-size:0.88rem; margin-bottom:15px; display:none;">
+        <i class="fas fa-exclamation-circle"></i> Sai Tên đăng nhập hoặc Mật khẩu!
+      </div>
+
+      <div class="input-group">
+        <label><i class="fas fa-user"></i> Tên đăng nhập</label>
+        <input type="text" id="username" placeholder="Nhập tên đăng nhập...">
+      </div>
+
+      <div class="input-group">
+        <label><i class="fas fa-lock"></i> Mật khẩu</label>
+        <input type="password" id="password" placeholder="Nhập mật khẩu..." onkeyup="if(event.key==='Enter') doLogin()">
+      </div>
+
+      <button class="btn-submit" onclick="doLogin()">
+        <i class="fas fa-sign-in-alt"></i> Đăng nhập Hệ thống
+      </button>
+    </div>
+
+    <!-- 2. DASHBOARD (Shown when authenticated) -->
+    <div id="cms-dashboard" class="cms-dashboard">
+      
+      <!-- Sub Tabs Navigation -->
+      <div class="cms-tabs">
+        <button class="cms-tab-btn active" onclick="switchCmsTab('tab-places')">
+          <i class="fas fa-map-marked-alt"></i> Quản Lý Địa Điểm & Bản Đồ
+        </button>
+        <button class="cms-tab-btn" onclick="switchCmsTab('tab-gallery')">
+          <i class="fas fa-images"></i> Quản Lý Thư Viện Ảnh
+        </button>
+        <button class="cms-tab-btn" onclick="switchCmsTab('tab-config')">
+          <i class="fas fa-cog"></i> Cấu Hình Cẩm Nang & Trang Chủ
+        </button>
+      </div>
+
+      <!-- ================= TAB 1: QUẢN LÝ ĐỊA ĐIỂM & TỌA ĐỘ BẢN ĐỒ ================= -->
+      <div id="tab-places" class="tab-section active">
+        <div class="panel-card">
+          <h3 class="panel-title"><i class="fas fa-plus-circle"></i> Thêm Địa Điểm Mới Lên Bản Đồ & Website</h3>
+          
+          <form onsubmit="saveNewPlace(event)">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:15px;">
+              <div class="input-group">
+                <label>Tên địa điểm *</label>
+                <input type="text" id="place-name" required placeholder="Ví dụ: Bè Hải Sản Trường Thạnh">
+              </div>
+
+              <div class="input-group">
+                <label>Phân loại địa điểm *</label>
+                <select id="place-type" required>
+                  <option value="tham-quan">📍 Tham quan / Điểm đến</option>
+                  <option value="an-uong">🍜 Ẩm thực / Quán ăn / Bè hải sản</option>
+                  <option value="luu-tru">🏨 Lưu trú / Homestay / Nhà nghỉ</option>
+                  <option value="dich-vu">🛍️ Dịch vụ địa phương</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label>Vĩ độ (Latitude) * <span style="color:#0284c7; cursor:pointer;" onclick="suggestCoords()">(Gợi ý tọa độ)</span></label>
+                <input type="number" step="any" id="place-lat" required placeholder="Ví dụ: 10.4678">
+              </div>
+
+              <div class="input-group">
+                <label>Kinh độ (Longitude) *</label>
+                <input type="number" step="any" id="place-lng" required placeholder="Ví dụ: 106.8962">
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:15px;">
+              <div class="input-group">
+                <label>Link Ảnh Google Drive (URL)</label>
+                <input type="url" id="place-img" placeholder="https://drive.google.com/file/d/.../view">
+              </div>
+
+              <div class="input-group">
+                <label>Số điện thoại liên hệ</label>
+                <input type="text" id="place-contact" placeholder="0909 123 456">
+              </div>
+
+              <div class="input-group">
+                <label>Khoảng giá</label>
+                <input type="text" id="place-price" placeholder="Ví dụ: 50.000đ - 200.000đ">
+              </div>
+
+              <div class="input-group">
+                <label>Địa chỉ</label>
+                <input type="text" id="place-address" placeholder="Ấp Thạnh Bình, Xã Thạnh An">
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label>Mô tả chi tiết địa điểm</label>
+              <textarea id="place-desc" rows="3" placeholder="Nhập giới thiệu chi tiết về điểm tham quan, thực đơn đặc sắc hoặc dịch vụ phòng..."></textarea>
+            </div>
+
+            <div style="display:flex; gap:12px; align-items:center; margin-top:10px;">
+              <button type="submit" id="btn-save-place" class="btn-submit" style="width:auto; padding:12px 30px;">
+                <i class="fas fa-save"></i> Thêm Địa Điểm Lên Bản Đồ
+              </button>
+              <button type="button" id="btn-cancel-edit-place" class="btn-submit" onclick="cancelEditPlace()" style="width:auto; padding:12px 24px; background:#64748b; display:none;">
+                <i class="fas fa-times"></i> Hủy Sửa
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3 class="panel-title"><i class="fas fa-list"></i> Danh Sách Địa Điểm Hiện Có (<span id="place-count">0</span>)</h3>
+          <div id="places-list-grid" class="cms-items-grid">
+            <p>Đang tải danh sách địa điểm...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 2: QUẢN LÝ THƯ VIỆN ẢNH ================= -->
+      <div id="tab-gallery" class="tab-section">
+        <div class="panel-card">
+          <h3 class="panel-title"><i class="fas fa-upload"></i> Up Ảnh Mới Lên Mục "Hình Ảnh"</h3>
+          
+          <form onsubmit="saveGalleryImage(event)">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:15px; margin-bottom: 15px;">
+              <div class="input-group">
+                <label>Link Ảnh Google Drive (URL) *</label>
+                <input type="url" id="gallery-url" required placeholder="https://drive.google.com/file/d/1ABC.../view?usp=sharing">
+              </div>
+
+              <div class="input-group">
+                <label>Tiêu đề / Chú thích ảnh *</label>
+                <input type="text" id="gallery-title" required placeholder="Ví dụ: Toàn cảnh xã đảo Thạnh An">
+              </div>
+
+              <div class="input-group">
+                <label>Phân loại ảnh *</label>
+                <select id="gallery-category" required>
+                  <option value="bien-dao">🌊 Biển đảo</option>
+                  <option value="lang-chai">🏘️ Làng chài</option>
+                  <option value="thieng-lieng">🌿 Thiềng Liềng</option>
+                  <option value="am-thuc">🥘 Ẩm thực</option>
+                  <option value="su-kien">👥 Sự kiện / Hoạt động cộng đồng</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit" style="width:auto; padding:12px 30px;">
+              <i class="fas fa-plus"></i> Thêm Ảnh Vào Thư Viện
+            </button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3 class="panel-title"><i class="fas fa-photo-video"></i> Ảnh Đang Có Trong Thư Viện (<span id="gallery-count">0</span>)</h3>
+          <div id="gallery-list-grid" class="cms-items-grid">
+            <p>Đang tải thư viện ảnh...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 3: CẤU HÌNH CẨM NANG & TRANG CHỦ ================= -->
+      <div id="tab-config" class="tab-section">
+        <div class="panel-card">
+          <h3 class="panel-title"><i class="fas fa-tools"></i> Các Thao Tác Cấu Hình Nhanh</h3>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px;">
+            <!-- Action 1 -->
+            <div style="background:#f0f9ff; border:1px solid #bae6fd; padding:20px; border-radius:12px;">
+              <h4 style="margin:0 0 8px 0; color:#0369a1;"><i class="fas fa-edit"></i> Chỉnh Sửa Trực Tiếp Văn Bản & Ảnh</h4>
+              <p style="font-size:0.88rem; color:#475569; margin-bottom:15px;">Mở Trang Chủ để gõ sửa trực tiếp từng dòng chữ & bấm vào ảnh bất kỳ để thay thế.</p>
+              <button class="btn-submit" onclick="window.location.href='index.html'">
+                Mở Trang Chủ Chỉnh Sửa ➔
+              </button>
+            </div>
+
+            <!-- Action 2 -->
+            <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:20px; border-radius:12px;">
+              <h4 style="margin:0 0 8px 0; color:#15803d;"><i class="fas fa-file-pdf"></i> Cập Nhật File Cẩm Nang PDF (Flipbook)</h4>
+              <p style="font-size:0.88rem; color:#475569; margin-bottom:15px;">Dán link Google Drive file PDF cẩm nang để tự động hiển thị trên Sách lật 3D.</p>
+              <button class="btn-submit" style="background:#16a34a;" onclick="updatePdfUrl()">
+                Cập Nhật Link PDF ➔
+              </button>
+            </div>
+
+            <!-- Action 3 -->
+            <div style="background:#fefce8; border:1px solid #fef08a; padding:20px; border-radius:12px;">
+              <h4 style="margin:0 0 8px 0; color:#a16207;"><i class="fas fa-image"></i> Đổi Ảnh Bìa Trang Chủ (Hero Image)</h4>
+              <p style="font-size:0.88rem; color:#475569; margin-bottom:15px;">Dán link Google Drive hình ảnh mới để làm ảnh bìa chính toàn trang.</p>
+              <button class="btn-submit" style="background:#ca8a04;" onclick="updateHeroImg()">
+                Cập Nhật Ảnh Bìa ➔
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="home.js"></script>
+  <script>
+    if (!firebase.apps.length) {
+      firebase.initializeApp({
+        apiKey: "AIzaSyAtKb9xhGcgQI1tCJr9VulHsdzoeNvsC_4",
+        authDomain: "cttnyouthuel2526.firebaseapp.com",
+        projectId: "cttnyouthuel2526",
+        storageBucket: "cttnyouthuel2526.firebasestorage.app",
+        messagingSenderId: "1018178134599",
+        appId: "1:1018178134599:web:d40715d06886c723350762"
+      });
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const isLogged = localStorage.getItem('admin_logged_in') === 'true';
+      if (isLogged) {
+        document.getElementById('login-wrapper').style.display = 'none';
+        document.getElementById('cms-dashboard').style.display = 'block';
+        document.getElementById('logout-btn').style.display = 'inline-block';
+        loadCmsPlaces();
+        loadCmsGallery();
+      }
+    });
+
+    auth.onAuthStateChanged(user => {
+      const isLogged = localStorage.getItem('admin_logged_in') === 'true';
+      if (user || isLogged) {
+        localStorage.setItem('admin_logged_in', 'true');
+        document.getElementById('login-wrapper').style.display = 'none';
+        document.getElementById('cms-dashboard').style.display = 'block';
+        document.getElementById('logout-btn').style.display = 'inline-block';
+        loadCmsPlaces();
+        loadCmsGallery();
+      } else {
+        document.getElementById('login-wrapper').style.display = 'block';
+        document.getElementById('cms-dashboard').style.display = 'none';
+        document.getElementById('logout-btn').style.display = 'none';
+      }
+    });
+
+    function doLogin() {
+      const u = document.getElementById('username').value;
+      const p = document.getElementById('password').value;
+      const err = document.getElementById('error-msg');
+
+      if (u === 'cttnyouthuel2026' && p === '26031931') {
+        err.style.display = 'none';
+        auth.signInAnonymously().then(() => {
+          showToast("🟢 Đăng nhập Quản trị thành công!");
+        }).catch(e => {
+          err.style.display = 'block';
+        });
+      } else {
+        err.style.display = 'block';
+      }
+    }
+
+    function doLogout() {
+      auth.signOut().then(() => {
+        showToast("🔴 Đã đăng xuất Quản trị!");
+      });
+    }
+
+    function switchCmsTab(tabId) {
+      document.querySelectorAll('.cms-tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+      
+      event.currentTarget.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    function suggestCoords() {
+      document.getElementById('place-lat').value = (10.465 + (Math.random() * 0.01)).toFixed(4);
+      document.getElementById('place-lng').value = (106.890 + (Math.random() * 0.01)).toFixed(4);
+      showToast("📍 Đã điền tọa độ gợi ý tại khu vực đảo Thạnh An");
+    }
+
+    let currentEditingPlaceId = null;
+
+    /* 1. PLACES MANAGEMENT */
+    async function saveNewPlace(e) {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('btn-save-place');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+      }
+
+      try {
+        if (!auth.currentUser) {
+          await auth.signInAnonymously();
+        }
+
+        const name = document.getElementById('place-name').value || 'Địa điểm Thạnh An';
+        const type = document.getElementById('place-type').value || 'tham-quan';
+        
+        let rawLat = parseFloat(document.getElementById('place-lat').value);
+        let rawLng = parseFloat(document.getElementById('place-lng').value);
+        
+        const lat = isNaN(rawLat) ? 10.4678 : rawLat;
+        const lng = isNaN(rawLng) ? 106.8962 : rawLng;
+
+        const imgRaw = document.getElementById('place-img').value || '';
+        const contact = document.getElementById('place-contact').value || '';
+        const price = document.getElementById('place-price').value || '';
+        const address = document.getElementById('place-address').value || '';
+        const description = document.getElementById('place-desc').value || '';
+
+        const placeData = {
+          name: name,
+          type: type,
+          category: type,
+          lat: lat,
+          lng: lng,
+          img: imgRaw,
+          imageUrl: imgRaw,
+          images: imgRaw ? [imgRaw] : [],
+          contact: contact,
+          price: price,
+          address: address,
+          description: description,
+          featured: true,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        if (currentEditingPlaceId) {
+          // Update existing place
+          await db.collection('places').doc(currentEditingPlaceId).update(placeData);
+          showToast("✏️ ĐÃ CẬP NHẬT THÔNG TIN ĐỊA ĐIỂM THÀNH CÔNG!");
+          cancelEditPlace();
+        } else {
+          // Add new place
+          placeData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          await db.collection('places').add(placeData);
+          showToast("📍 ĐÃ THÊM ĐỊA ĐIỂM MỚI LÊN BẢN ĐỒ THÀNH CÔNG!");
+          e.target.reset();
+        }
+        
+        loadCmsPlaces();
+      } catch(err) {
+        console.error("Lỗi lưu địa điểm:", err);
+        showToast("Lỗi khi lưu địa điểm: " + (err.message || err));
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = currentEditingPlaceId ? '<i class="fas fa-save"></i> Cập Nhật Thay Đổi' : '<i class="fas fa-save"></i> Thêm Địa Điểm Lên Bản Đồ';
+        }
+      }
+    }
+
+    async function editPlace(id) {
+      try {
+        const doc = await db.collection('places').doc(id).get();
+        if (!doc.exists) {
+          showToast("Địa điểm không tồn tại!");
+          return;
+        }
+        const data = doc.data();
+        currentEditingPlaceId = id;
+
+        document.getElementById('place-name').value = data.name || '';
+        document.getElementById('place-type').value = data.type || data.category || 'tham-quan';
+        document.getElementById('place-lat').value = data.lat || 10.4678;
+        document.getElementById('place-lng').value = data.lng || 106.8962;
+        document.getElementById('place-img').value = data.img || data.imageUrl || (data.images && data.images[0]) || '';
+        document.getElementById('place-contact').value = data.contact || '';
+        document.getElementById('place-price').value = data.price || '';
+        document.getElementById('place-address').value = data.address || '';
+        document.getElementById('place-desc').value = data.description || '';
+
+        const submitBtn = document.getElementById('btn-save-place');
+        if (submitBtn) {
+          submitBtn.style.background = '#10b981';
+          submitBtn.innerHTML = '<i class="fas fa-edit"></i> Cập Nhật Thay Đổi Địa Điểm';
+        }
+
+        const cancelBtn = document.getElementById('btn-cancel-edit-place');
+        if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+
+        window.scrollTo({ top: 300, behavior: 'smooth' });
+        showToast("✏️ Đang chỉnh sửa địa điểm: " + data.name);
+      } catch(err) {
+        console.error("Lỗi nạp thông tin sửa:", err);
+      }
+    }
+
+    function cancelEditPlace() {
+      currentEditingPlaceId = null;
+      const form = document.querySelector('form[onsubmit="saveNewPlace(event)"]');
+      if (form) form.reset();
+
+      const submitBtn = document.getElementById('btn-save-place');
+      if (submitBtn) {
+        submitBtn.style.background = '';
+        submitBtn.innerHTML = '<i class="fas fa-save"></i> Thêm Địa Điểm Lên Bản Đồ';
+      }
+
+      const cancelBtn = document.getElementById('btn-cancel-edit-place');
+      if (cancelBtn) cancelBtn.style.display = 'none';
+    }
+
+    async function loadCmsPlaces() {
+      const grid = document.getElementById('places-list-grid');
+      const countEl = document.getElementById('place-count');
+      grid.innerHTML = '<p>Đang tải dữ liệu địa điểm...</p>';
+
+      try {
+        const snapshot = await db.collection('places').get();
+        grid.innerHTML = '';
+        countEl.innerText = snapshot.size;
+
+        if (snapshot.empty) {
+          grid.innerHTML = '<p style="grid-column:1/-1;">Chưa có địa điểm nào trong danh sách.</p>';
+          return;
+        }
+
+        const typeNames = {
+          'tham-quan': '📍 Tham quan',
+          'an-uong': '🍜 Ẩm thực',
+          'luu-tru': '🏨 Lưu trú',
+          'dich-vu': '🛍️ Dịch vụ'
+        };
+
+        snapshot.forEach(doc => {
+          try {
+            const data = doc.data();
+            const rawImg = data.img || data.imageUrl || (data.images && data.images[0]) || '';
+            const imgUrl = rawImg ? driveToImg(rawImg) : '3.jpg';
+            const catLabel = typeNames[data.type || data.category] || '📍 Địa điểm';
+            const safeName = (data.name || 'Địa điểm không tên').replace(/'/g, "\\'");
+
+            const card = document.createElement('div');
+            card.className = 'cms-item-card';
+            card.innerHTML = `
+              <img src="${imgUrl}" class="cms-item-img" alt="${data.name || 'Ảnh'}" onerror="this.src='3.jpg'">
+              <div class="cms-item-body">
+                <div class="cms-item-title">${data.name || 'Địa điểm'}</div>
+                <div class="cms-item-meta">
+                  <i class="fas fa-tag"></i> ${catLabel} | <i class="fas fa-map-marker-alt"></i> ${data.lat || 10.4678}, ${data.lng || 106.8962}
+                </div>
+                <div style="font-size:0.85rem; color:#475569; margin-bottom:12px; height:38px; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">
+                  ${data.description || 'Chưa có mô tả chi tiết'}
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn-delete" style="background:#0284c7;" onclick="editPlace('${doc.id}')">
+                    <i class="fas fa-edit"></i> Sửa
+                  </button>
+                  <button class="btn-delete" onclick="deletePlace('${doc.id}', '${safeName}')">
+                    <i class="fas fa-trash"></i> Xóa
+                  </button>
+                </div>
+              </div>
+            `;
+            grid.appendChild(card);
+          } catch(itemErr) {
+            console.error("Lỗi nạp item địa điểm:", itemErr);
+          }
+        });
+      } catch(err) {
+        console.error("Lỗi nạp danh sách địa điểm:", err);
+        grid.innerHTML = '<p style="color:#ef4444; font-weight:bold;">Lỗi tải dữ liệu địa điểm từ Firestore!</p>';
+      }
+    }
+
+    async function deletePlace(id, name) {
+      if (confirm(`Bạn có chắc chắn muốn xóa địa điểm "${name || 'này'}" khỏi bản đồ không?`)) {
+        try {
+          await db.collection('places').doc(id).delete();
+          showToast("🗑️ Đã xóa địa điểm thành công!");
+          loadCmsPlaces();
+        } catch(err) {
+          showToast("Lỗi khi xóa!");
+        }
+      }
+    }
+
+    /* 2. GALLERY MANAGEMENT */
+    async function saveGalleryImage(e) {
+      e.preventDefault();
+      const url = document.getElementById('gallery-url').value;
+      const title = document.getElementById('gallery-title').value;
+      const category = document.getElementById('gallery-category').value;
+
+      try {
+        await db.collection('gallery').add({
+          url, title, category,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast("🖼️ Đã thêm hình ảnh mới vào mục Thư viện!");
+        e.target.reset();
+        loadCmsGallery();
+      } catch(err) {
+        showToast("Lỗi khi thêm hình ảnh!");
+      }
+    }
+
+    async function loadCmsGallery() {
+      const grid = document.getElementById('gallery-list-grid');
+      const countEl = document.getElementById('gallery-count');
+      grid.innerHTML = '<p>Đang tải thư viện ảnh...</p>';
+
+      try {
+        const snapshot = await db.collection('gallery').get();
+        grid.innerHTML = '';
+        countEl.innerText = snapshot.size;
+
+        if (snapshot.empty) {
+          grid.innerHTML = '<p style="grid-column:1/-1;">Chưa có ảnh nào trong thư viện.</p>';
+          return;
+        }
+
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          const categoryName = {
+            'bien-dao': 'Biển đảo',
+            'lang-chai': 'Làng chài',
+            'thieng-lieng': 'Thiềng Liềng',
+            'am-thuc': 'Ẩm thực',
+            'su-kien': 'Sự kiện / Cộng đồng'
+          }[data.category] || 'Chưa phân loại';
+
+          grid.innerHTML += `
+            <div class="cms-item-card">
+              <img src="${driveToImg(data.url)}" class="cms-item-img" alt="${data.title || 'Ảnh'}">
+              <div class="cms-item-body">
+                <div class="cms-item-title" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${data.title || 'Ảnh Mùa Hè Xanh'}</div>
+                <div class="cms-item-meta" style="margin-bottom:8px;">
+                  <i class="fas fa-folder"></i> Phân loại: <strong>${categoryName}</strong>
+                </div>
+                <button class="btn-delete" onclick="deleteGalleryImg('${doc.id}')"><i class="fas fa-trash"></i> Xóa</button>
+              </div>
+            </div>
+          `;
+        });
+      } catch(err) {
+        grid.innerHTML = '<p style="color:red;">Lỗi tải thư viện ảnh.</p>';
+      }
+    }
+
+    async function deleteGalleryImg(id) {
+      if (confirm("Bạn có chắc chắn muốn xóa ảnh này khỏi thư viện không?")) {
+        try {
+          await db.collection('gallery').doc(id).delete();
+          showToast("🗑️ Đã xóa ảnh khỏi thư viện!");
+          loadCmsGallery();
+        } catch(err) {
+          showToast("Lỗi khi xóa!");
+        }
+      }
+    }
+
+    /* 3. QUICK CONFIGS */
+    async function updatePdfUrl() {
+      const inputUrl = prompt("Nhập link File Cẩm Nang PDF mới (Link Google Drive PDF hoặc URL trực tiếp):");
+      if (inputUrl && inputUrl.trim()) {
+        let rawUrl = inputUrl.trim();
+        let pdfUrl = rawUrl;
+        const driveMatch = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/id=([a-zA-Z0-9_-]+)/);
+        if (driveMatch) {
+          pdfUrl = `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`;
+        }
+        try {
+          await db.collection('siteConfig').doc('main').set({
+            pdfUrl: pdfUrl,
+            guidebookPdfUrl: pdfUrl,
+            guidebookPdfRawUrl: rawUrl
+          }, { merge: true });
+          showToast("📄 Cập nhật File PDF Cẩm nang thành công!");
+        } catch(e) {
+          showToast("Lỗi khi lưu PDF!");
+        }
+      }
+    }
+
+    async function updateHeroImg() {
+      const inputUrl = prompt("Nhập link Ảnh bìa Trang chủ mới (Link Google Drive):");
+      if (inputUrl && inputUrl.trim()) {
+        let rawUrl = inputUrl.trim();
+        let imgUrl = rawUrl;
+        const driveMatch = rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/id=([a-zA-Z0-9_-]+)/);
+        if (driveMatch) {
+          imgUrl = `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+        }
+        try {
+          await db.collection('siteConfig').doc('main').set({
+            heroBg: imgUrl,
+            heroBgRaw: rawUrl
+          }, { merge: true });
+          showToast("🖼️ Cập nhật Ảnh bìa thành công!");
+        } catch(e) {
+          showToast("Lỗi khi lưu Ảnh bìa!");
+        }
+      }
+    }
+  </script>
+</body>
+</html>

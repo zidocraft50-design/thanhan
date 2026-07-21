@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lịch Trình Du Lịch - Xã Đảo Thạnh An</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="home.css?v=78">
+
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --text-dark: #1e293b;
+      --bg-light: #f8fafc;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-light);
+      margin: 0;
+      color: #334155;
+    }
+    
+    .container {
+      max-width: 1080px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    /* Tab Switcher */
+    .tour-tab-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 35px;
+      flex-wrap: wrap;
+    }
+    .tour-tab-btn {
+      padding: 14px 28px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .tour-tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .tour-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 8px 25px rgba(2, 132, 199, 0.25);
+    }
+
+    /* Tour Summary Badge Box */
+    .tour-meta-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px 30px;
+      box-shadow: 0 10px 30px rgba(2, 132, 199, 0.08);
+      border: 1px solid #e0f2fe;
+      margin-bottom: 30px;
+    }
+    .tour-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0 0 8px 0;
+    }
+    .tour-subtitle {
+      font-size: 1rem;
+      color: #64748b;
+      margin: 0 0 20px 0;
+    }
+    .tour-badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .tour-badge-item {
+      background: #f0f9ff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: #0369a1;
+      font-weight: 600;
+    }
+    .tour-badge-item i {
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    /* Vertical Timeline */
+    .timeline-container {
+      position: relative;
+      padding-left: 35px;
+      margin-bottom: 40px;
+    }
+    .timeline-container::before {
+      content: '';
+      position: absolute;
+      left: 14px;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      background: linear-gradient(180deg, var(--primary) 0%, #38bdf8 100%);
+      border-radius: 3px;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 24px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+      border: 1px solid #f1f5f9;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .timeline-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(2, 132, 199, 0.12);
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -35px;
+      top: 22px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      box-shadow: 0 0 0 4px #ffffff, 0 2px 8px rgba(2, 132, 199, 0.4);
+    }
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .timeline-time {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    .timeline-item-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+      flex: 1;
+    }
+    .timeline-desc {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #475569;
+      margin: 0;
+    }
+
+    /* Menu Box Inside Timeline */
+    .menu-box {
+      background: #fffbe6;
+      border: 1px dashed #f59e0b;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-top: 12px;
+    }
+    .menu-box h5 {
+      margin: 0 0 6px 0;
+      color: #b45309;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .menu-box ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.88rem;
+      color: #78350f;
+    }
+
+    /* Day Header divider for 2 days tour */
+    .day-divider {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin: 35px 0 25px -35px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+    }
+
+    /* Warning Box */
+    .warning-box {
+      background: #fef2f2;
+      border-left: 5px solid #ef4444;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-top: 40px;
+    }
+    .warning-box h4 {
+      margin: 0 0 8px 0;
+      color: #dc2626;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .warning-box p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #991b1b;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <img src="logo.png" alt="Logo" class="logo-img">
+        
+      </div>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="tong-quan.html">Giới thiệu chung</a></li>
+        <li><a href="cam-nang.html">Cẩm nang du lịch</a></li>
+        <li><a href="cam-nang-so.html">Cẩm nang số</a></li>
+        <li><a href="hinh-anh.html">Hình ảnh</a></li>
+        <li><a href="index.html#lien-he">Liên hệ</a></li>
+      </ul>
+      <div class="nav-right-actions">
+        <button class="lang-toggle-btn" onclick="toggleLang()" title="Switch language">
+          <i class="fas fa-globe"></i> <span id="lang-label">EN</span>
+        </button>
+        <button class="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE BANNER -->
+  <div class="page-banner">
+    <h1>LỊCH TRÌNH DU LỊCH GỢI Ý</h1>
+    <p>Khám phá trọn vẹn nét đẹp bình dị xã đảo Thạnh An & Thiềng Liềng</p>
+  </div>
+
+  <div class="container">
+    <!-- TOUR SWITCHER BUTTONS -->
+    <div class="tour-tab-switcher">
+      <button class="tour-tab-btn active" id="btn-tour-1day" onclick="showTour('1day')">
+        <i class="fas fa-sun"></i> Tour 1 Ngày (Sáng đi chiều về)
+      </button>
+      <button class="tour-tab-btn" id="btn-tour-2days" onclick="showTour('2days')">
+        <i class="fas fa-moon"></i> Tour 2 Ngày 1 Đêm (Thạnh An - Thiềng Liềng)
+      </button>
+    </div>
+
+    <!-- ================= TOUR 1 NGÀY ================= -->
+    <div id="tour-1day-content">
+      <div class="tour-meta-card">
+        <h2 class="tour-title">Tour 1 Ngày: Thạnh An – Một ngày sống chậm giữa biển trời</h2>
+        <p class="tour-subtitle">Hành trình trải nghiệm không khí bình dị, khám phá làng chài ven biển, đê đá chắn sóng và bè hải sản tươi ngon.</p>
+        <div class="tour-badges-grid">
+          <div class="tour-badge-item"><i class="fas fa-clock"></i> 05:30 – 19:00 (1 ngày)</div>
+          <div class="tour-badge-item"><i class="fas fa-users"></i> Nhóm bạn, sinh viên, gia đình</div>
+          <div class="tour-badge-item"><i class="fas fa-running"></i> Vận động: Nhẹ nhàng</div>
+          <div class="tour-badge-item"><i class="fas fa-compass"></i> Phong cách: Thư giãn local</div>
+        </div>
+      </div>
+
+      <div class="timeline-container">
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-car"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Khởi hành từ trung tâm TP.HCM</h3>
+            <span class="timeline-time">05:30</span>
+          </div>
+          <p class="timeline-desc">Di chuyển theo tuyến đường Nhà Bè, qua phà Bình Khánh, chạy thẳng tuyến đường Rừng Sác xanh mát hướng về thị trấn Cần Thạnh.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-ticket-alt"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Bến tàu Tắc Suất (Cần Giờ)</h3>
+            <span class="timeline-time">08:30</span>
+          </div>
+          <p class="timeline-desc">Gửi xe tại bến tàu Tắc Suất, mua vé tàu gỗ hoặc tàu cao tốc sang xã đảo Thạnh An. *(Lưu ý: nên xác nhận lịch tàu trước ngày đi vì phụ thuộc con nước)*.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-fish"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Cập bến Thạnh An & Khám phá Làng chài</h3>
+            <span class="timeline-time">09:30</span>
+          </div>
+          <p class="timeline-desc">Đi bộ hoặc thuê xe đạp dạo quanh con đường bê tông nhỏ trong khu dân cư, ngắm nhịp sống bình dị, chợ cá và trò chuyện cùng ngư dân đôn hậu.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-camera"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Check-in Tuyến đê đá ven biển</h3>
+            <span class="timeline-time">10:00</span>
+          </div>
+          <p class="timeline-desc">Dạo bộ ven tuyến bờ kè đê đá chắn sóng rợp gió, ngắm biển mênh mông và lưu lại những bức ảnh kỷ niệm tuyệt đẹp.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-ship"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Bè hải sản Trường Thạnh & Ăn trưa</h3>
+            <span class="timeline-time">11:00</span>
+          </div>
+          <p class="timeline-desc">Di chuyển bằng thuyền nhỏ ra bè nuôi hàu cá Trường Thạnh. Tìm hiểu mô hình nuôi hải sản và thưởng thức bữa trưa hải sản tươi sống ngay trên bè.</p>
+          <div class="menu-box">
+            <h5><i class="fas fa-utensils"></i> Thực đơn gợi ý chi phí tham khảo:</h5>
+            <ul>
+              <li>Hàu nướng mỡ hành / Hàu phô mai</li>
+              <li>Tôm hoặc Cua/Ghẹ biển hấp nước dừa</li>
+              <li>Cá biển chiên giòn mắm tỏi</li>
+              <li>Lẩu hải sản chua cay & rau địa phương</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-store"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Khu dân cư Thạnh Bình & Đời sống ngư dân</h3>
+            <span class="timeline-time">13:30</span>
+          </div>
+          <p class="timeline-desc">Đi dạo khu dân cư Thạnh Bình, ghé thăm bến cá nhỏ, cửa hàng khô hải sản địa phương và mua quà đặc sản về làm quà.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-glass-cheers"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Bờ kè Thạnh An - Thư giãn hóng gió</h3>
+            <span class="timeline-time">14:30</span>
+          </div>
+          <p class="timeline-desc">Nghỉ chân tại quán nước bờ kè, thưởng thức ly dừa nước mát lạnh và ngắm cảnh tàu thuyền di chuyển ngoài cửa biển.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-ship"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Bến tàu Thạnh An - Trở về đất liền</h3>
+            <span class="timeline-time">15:30</span>
+          </div>
+          <p class="timeline-desc">Tập trung tại bến tàu Thạnh An, lên chuyến tàu trở về bến Tắc Suất.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-coffee"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Trạm dừng chân Nhà Xanh Cần Giờ</h3>
+            <span class="timeline-time">16:30</span>
+          </div>
+          <p class="timeline-desc">Dừng chân nghỉ ngơi, thưởng thức đặc sản Bánh canh tôm tít Cần Giờ và mua đặc sản xoài cát, khô hải sản.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-home"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Kết thúc hành trình tại TP.HCM</h3>
+            <span class="timeline-time">19:00</span>
+          </div>
+          <p class="timeline-desc">Xe về đến trung tâm TP.HCM. Kết thúc chuyến đi 1 ngày trọn vẹn ý nghĩa tại xã đảo Thạnh An.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TOUR 2 NGÀY 1 ĐÊM ================= -->
+    <div id="tour-2days-content" style="display:none;">
+      <div class="tour-meta-card">
+        <h2 class="tour-title">Tour 2 Ngày 1 Đêm: Thạnh An – Thiềng Liềng: Hành trình làng chài và vị ngọt nghề muối</h2>
+        <p class="tour-subtitle">Hành trình du lịch cộng đồng sinh thái: Đêm nghỉ Homestay Mười Giạ, dạo đường oval Thiềng Liềng, làm muối truyền thống & Đờn ca tài tử.</p>
+        <div class="tour-badges-grid">
+          <div class="tour-badge-item"><i class="fas fa-clock"></i> 2 Ngày 1 Đêm</div>
+          <div class="tour-badge-item"><i class="fas fa-hotel"></i> Lưu trú: Homestay Mười Giạ</div>
+          <div class="tour-badge-item"><i class="fas fa-walking"></i> Mức vận động: Trung bình</div>
+          <div class="tour-badge-item"><i class="fas fa-seedling"></i> Trải nghiệm: Sinh thái & Nghề muối</div>
+        </div>
+      </div>
+
+      <div class="timeline-container">
+        <!-- NGÀY 1 -->
+        <div class="day-divider"><i class="fas fa-sun"></i> NGÀY 1: TP.HCM – THẠNH AN – THIỀNG LIỀNG</div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-car"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Khởi hành từ TP.HCM đến bến Tắc Suất</h3>
+            <span class="timeline-time">05:30 - 08:30</span>
+          </div>
+          <p class="timeline-desc">Xe xuất phát từ TP.HCM qua phà Bình Khánh đến bến Tắc Suất mua vé tàu sang xã đảo Thạnh An.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-ship"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Cập bến Thạnh An & Dạo đường đê đá</h3>
+            <span class="timeline-time">09:30 - 11:00</span>
+          </div>
+          <p class="timeline-desc">Tham quan trung tâm xã đảo Thạnh An, gửi hành lý tạm thời và dạo bờ kè đá chắn sóng ngắm cảnh biển.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-utensils"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Ăn trưa hải sản tại Homestay Trường Thạnh</h3>
+            <span class="timeline-time">11:30</span>
+          </div>
+          <p class="timeline-desc">Thưởng thức bữa trưa hải sản tươi ngon tại khu ẩm thực bè Trường Thạnh.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-water"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Đi tàu thủy 7km sang Ấp đảo Thiềng Liềng</h3>
+            <span class="timeline-time">13:30</span>
+          </div>
+          <p class="timeline-desc">Di chuyển bằng tàu đò vượt tuyến đường thủy 7km sang ấp đảo Thiềng Liềng bình yên giữa rừng ngập mặn.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-key"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Check-in Homestay Mười Giạ (Thiềng Liềng)</h3>
+            <span class="timeline-time">14:30</span>
+          </div>
+          <p class="timeline-desc">Nhận phòng nghỉ ngơi tại Homestay Mười Giạ *(Phương án dự phòng: Homestay Ba Huyền, Chín Thơ, Thiềng Liềng Homestay)*.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-biking"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Đạp xe Cung đường Oval & Núi Giồng Chùa</h3>
+            <span class="timeline-time">15:30 - 17:00</span>
+          </div>
+          <p class="timeline-desc">Đạp xe trên con đường 4km hình oval xuyên ruộng muối, kênh rạch và tham quan ngọn Núi đá Giồng Chùa độc nhất Cần Giờ.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-sun"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Ngắm hoàng hôn trên Ruộng muối Thiềng Liềng</h3>
+            <span class="timeline-time">17:30</span>
+          </div>
+          <p class="timeline-desc">Ngắm ánh chiều tà rực rỡ phản chiếu trên ô ruộng muối kết tinh trắng xóa, lắng nghe câu chuyện di dân làm muối.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-concierge-bell"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Ăn tối cơm gia đình tại Homestay Mười Giạ</h3>
+            <span class="timeline-time">18:30</span>
+          </div>
+          <p class="timeline-desc">Dùng cơm tối ấm cúng với đặc sản cá biển kho tộ, tôm hấp, canh chua cá và giải khát bằng ly nước nha đam sương sâm tươi.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-music"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Giao lưu Đờn ca tài tử & Đêm đảo yên bình</h3>
+            <span class="timeline-time">20:00</span>
+          </div>
+          <p class="timeline-desc">Thưởng thức đờn ca tài tử Nam Bộ do chính người dân ấp đảo biểu diễn, trò chuyện sinh hoạt cộng đồng.</p>
+        </div>
+
+        <!-- NGÀY 2 -->
+        <div class="day-divider"><i class="fas fa-sun-cloud"></i> NGÀY 2: TRẢI NGHIỆM THIỀNG LIỀNG – TP.HCM</div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-mountain"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Đón bình minh & Ăn sáng tại Homestay</h3>
+            <span class="timeline-time">06:00 - 07:00</span>
+          </div>
+          <p class="timeline-desc">Dậy sớm hít thở không khí trong lành, ăn sáng cháo hải sản / bánh mì tôm tít và thưởng thức tách trà nóng.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-industry"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Trải nghiệm Quy trình Nghề muối truyền thống</h3>
+            <span class="timeline-time">07:30</span>
+          </div>
+          <p class="timeline-desc">Trực tiếp tìm hiểu công đoạn dẫn nước biển, phơi nước, cào muối và kết tinh muối tinh khiết cùng các hộ dân.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-anchor"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Làng bè nuôi hàu Kênh 50</h3>
+            <span class="timeline-time">09:00</span>
+          </div>
+          <p class="timeline-desc">Đi ghe tham quan khu nuôi hàu thủy sản lồng bè dọc Kênh 50 giữa lòng rừng ngập mặn.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-shopping-bag"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Mua sản vật Thiềng Liềng & Ăn trưa</h3>
+            <span class="timeline-time">10:30 - 12:00</span>
+          </div>
+          <p class="timeline-desc">Mua quà đặc sản muối hoa, muối ớt, siro sâm. Dùng bữa trưa tạm biệt Homestay Mười Giạ.</p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"><i class="fas fa-ship"></i></div>
+          <div class="timeline-header">
+            <h3 class="timeline-item-title">Tàu về Thạnh An - Bến Tắc Suất - TP.HCM</h3>
+            <span class="timeline-time">13:00 - 19:00</span>
+          </div>
+          <p class="timeline-desc">Lên tàu từ Thiềng Liềng về Thạnh An, nối chuyến về bến Tắc Suất. Dừng chân Nhà Xanh Cần Giờ trước khi về TP.HCM lúc 19:00.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- WARNING BOX -->
+    <div class="warning-box">
+      <h4><i class="fas fa-exclamation-triangle"></i> LƯU Ý QUAN TRỌNG TỪ BAN TỔ CHỨC:</h4>
+      <p>Lịch tàu chạy, hoạt động làm muối, tham quan bè hải sản và dịch vụ tại Thiềng Liềng có thể thay đổi tùy thuộc vào thời tiết, lịch thủy triều và điều kiện vận hành thực tế. Du khách nên liên hệ xác nhận trước với các cơ sở lưu trú/chủ bè trước ngày khởi hành.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="subpage-footer">
+    <div class="subpage-footer-content">
+      <p>© 2026 Công trình Mùa hè Xanh UEL - Đảo Thạnh An. Bản quyền thuộc về Đội hình Sắc màu Văn hóa.</p>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="home.js?v=78"></script>
+  <script>
+    function showTour(type) {
+      const btn1 = document.getElementById('btn-tour-1day');
+      const btn2 = document.getElementById('btn-tour-2days');
+      const content1 = document.getElementById('tour-1day-content');
+      const content2 = document.getElementById('tour-2days-content');
+
+      if (type === '1day') {
+        btn1.classList.add('active');
+        btn2.classList.remove('active');
+        content1.style.display = 'block';
+        content2.style.display = 'none';
+      } else {
+        btn2.classList.add('active');
+        btn1.classList.remove('active');
+        content2.style.display = 'block';
+        content1.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>

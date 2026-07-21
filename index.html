@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cẩm Nang Điện Tử - Xã Đảo Thạnh An</title>
+  <link rel="icon" type="image/png" href="Huy_Hiệu_Đoàn.png">
+  <meta name="description" content="Cẩm nang điện tử hướng dẫn tham quan, lưu trú, ăn uống và bảo vệ môi trường tại xã đảo Thạnh An, TP.HCM">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="home.css?v=78">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <img src="logo.png" alt="Logo" class="logo-img">
+        
+      </div>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html" class="active">Trang chủ</a></li>
+        <li><a href="tong-quan.html">Giới thiệu chung</a></li>
+        <li><a href="cam-nang.html">Cẩm nang du lịch</a></li>
+        <li><a href="cam-nang-so.html">Cẩm nang số</a></li>
+        <li><a href="hinh-anh.html">Hình ảnh</a></li>
+        <li><a href="index.html#lien-he">Liên hệ</a></li>
+      </ul>
+      <div class="nav-right-actions">
+        <button class="lang-toggle-btn" onclick="toggleLanguage()" title="Switch language">
+          <i class="fas fa-globe"></i> <span id="lang-label">EN</span>
+        </button>
+        <button class="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <img src="3.jpg" alt="Thạnh An" class="hero-bg-img" id="hero-bg-img">
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content">
+      <h1 class="hero-title" id="hero-title" data-editable="hero-title" data-i18n="hero-title">CẨM NANG XÃ ĐẢO THẠNH AN</h1>
+      <p class="hero-subtitle" id="hero-subtitle" data-editable="hero-subtitle" data-i18n="hero-subtitle">Viên Ngọc Ẩn Của TP.HCM — Hướng dẫn tham quan, lưu trú, ẩm thực & bảo vệ môi trường tại xã đảo Thạnh An</p>
+      <div class="hero-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="hero-search-input" placeholder="Tìm địa điểm, lưu trú, ăn uống..." data-i18n-placeholder="hero-search">
+        <button onclick="doSearch()" data-i18n="hero-search-btn">Tìm kiếm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS SECTION -->
+  <section class="stats-section" id="stats-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-water"></i></div>
+        <div class="stat-info">
+          <span class="stat-label" data-i18n="stat-area-lbl">DIỆN TÍCH</span>
+          <span class="stat-value" data-editable="stat-area" id="stat-area">87,06 km²</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+          <span class="stat-label" data-i18n="stat-pop-lbl">DÂN SỐ</span>
+          <span class="stat-value" data-editable="stat-pop" id="stat-pop">26.054 người</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-ship"></i></div>
+        <div class="stat-info">
+          <span class="stat-label" data-i18n="stat-dist-lbl">KHOẢNG CÁCH</span>
+          <span class="stat-value" data-editable="stat-dist" id="stat-dist">~70 km từ trung tâm</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-home"></i></div>
+        <div class="stat-info">
+          <span class="stat-label" data-i18n="stat-ward-lbl">ẤP ĐẢO</span>
+          <span class="stat-value" data-editable="stat-ward" id="stat-ward">3 ấp</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRO + MAP SECTION -->
+  <section class="intro-section" id="gioi-thieu">
+    <div class="intro-grid">
+      <div class="intro-map-col" style="height:500px; min-height:500px;">
+        <div id="overview-map" class="map-container" style="width:100%; height:100%; min-height:500px; border-radius:1.5rem; overflow:hidden;"></div>
+      </div>
+      <div class="intro-text-col">
+        <span class="intro-badge" data-i18n="intro-badge">CHÀO MỪNG ĐẾN VỚI</span>
+        <h2 class="intro-heading" id="intro-heading" data-editable="intro-heading" data-i18n="intro-heading">Xã Đảo Thạnh An</h2>
+        <div class="intro-body" id="intro-body" data-editable="intro-body">
+          <p data-i18n="intro-desc1">Thạnh An là một xã đảo thuộc TP.HCM. Nơi đây mang nét đẹp mộc mạc, bình yên của làng chài truyền thống.</p>
+          <p data-i18n="intro-desc2">Tránh xa ồn ào phố thị, Thạnh An chào đón bạn bằng hương vị biển cả, những bữa hải sản tươi ngon và nụ cười đôn hậu của người dân xứ đảo.</p>
+        </div>
+        <ul class="intro-features">
+          <li><i class="fas fa-check-circle"></i> <span data-i18n="intro-f1">Làng chài bình yên</span></li>
+          <li><i class="fas fa-check-circle"></i> <span data-i18n="intro-f2">Hải sản tươi ngon, giá rẻ</span></li>
+          <li><i class="fas fa-check-circle"></i> <span data-i18n="intro-f3">Phát triển du lịch xanh</span></li>
+          <li><i class="fas fa-check-circle"></i> <span data-i18n="intro-f4">Di chuyển thuận tiện bằng phà</span></li>
+        </ul>
+        <a href="cam-nang.html?tab=tab-kham-pha" class="intro-cta" data-i18n="intro-map-btn">Xem chi tiết bản đồ →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GREEN RULES SECTION (2x2 HORIZONTAL CARDS EXACT MATCH TO REFERENCE) -->
+  <section class="green-rules-section" id="quy-dinh">
+    <div class="section-header">
+      <h2 class="section-title" data-i18n="green-title">QUY ĐỊNH HẠN CHẾ RÁC THẢI NHỰA</h2>
+      <p class="section-subtitle" data-i18n="green-subtitle">Cùng chung tay bảo vệ môi trường biển đảo</p>
+    </div>
+    <div class="green-grid-2x2">
+
+      <!-- Card 1: Red Theme -->
+      <div class="green-card-horizontal card-theme-red">
+        <div class="card-left-icon">
+          <div class="icon-ring">
+            <i class="fas fa-ban"></i>
+          </div>
+        </div>
+        <div class="card-right-info">
+          <span class="step-pill">01</span>
+          <h3 data-i18n="rule-1-t">Không nhựa dùng một lần</h3>
+          <p data-i18n="rule-1-d">Hạn chế mang ly, ống hút, túi nilon ra đảo.</p>
+        </div>
+      </div>
+
+      <!-- Card 2: Green Theme -->
+      <div class="green-card-horizontal card-theme-green">
+        <div class="card-left-icon">
+          <div class="icon-ring">
+            <i class="fas fa-wine-bottle"></i>
+          </div>
+        </div>
+        <div class="card-right-info">
+          <span class="step-pill">02</span>
+          <h3 data-i18n="rule-2-t">Mang bình cá nhân</h3>
+          <p data-i18n="rule-2-d">Sử dụng bình nước cá nhân để giảm rác thải.</p>
+        </div>
+      </div>
+
+      <!-- Card 3: Yellow/Amber Theme -->
+      <div class="green-card-horizontal card-theme-yellow">
+        <div class="card-left-icon">
+          <div class="icon-ring">
+            <i class="fas fa-recycle"></i>
+          </div>
+        </div>
+        <div class="card-right-info">
+          <span class="step-pill">03</span>
+          <h3 data-i18n="rule-3-t">Phân loại rác</h3>
+          <p data-i18n="rule-3-d">Bỏ rác đúng nơi quy định, phân loại theo hướng dẫn.</p>
+        </div>
+      </div>
+
+      <!-- Card 4: Blue Theme -->
+      <div class="green-card-horizontal card-theme-blue">
+        <div class="card-left-icon">
+          <div class="icon-ring">
+            <i class="fas fa-water"></i>
+          </div>
+        </div>
+        <div class="card-right-info">
+          <span class="step-pill">04</span>
+          <h3 data-i18n="rule-4-t">Bảo vệ đại dương</h3>
+          <p data-i18n="rule-4-d">Không vứt rác xuống biển, tôn trọng sinh vật biển.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EXPLORE / CATEGORY SECTION -->
+  <section class="explore-section" id="kham-pha">
+    <div class="section-header">
+      <h2 class="section-title" data-i18n="explore-title">CẨM NANG HƯỚNG DẪN</h2>
+      <p class="section-subtitle" data-i18n="explore-subtitle">Tất cả thông tin bạn cần cho một chuyến đi trọn vẹn</p>
+    </div>
+    <div class="explore-grid">
+      <a href="cam-nang.html?tab=tab-di-chuyen" class="explore-card card-teal">
+        <div class="explore-icon-ring"><i class="fas fa-ship"></i></div>
+        <h3 data-i18n="explore-c1-t">Cách di chuyển</h3>
+        <p data-i18n="explore-c1-d">Tuyến đường, lịch phà & giá vé</p>
+        <span class="explore-btn-cta">Khám phá ngay <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="cam-nang.html?tab=tab-kham-pha" class="explore-card card-blue">
+        <div class="explore-icon-ring"><i class="fas fa-map-marked-alt"></i></div>
+        <h3 data-i18n="explore-c2-t">Khám phá địa điểm</h3>
+        <p data-i18n="explore-c2-d">Tham quan, ăn uống & lưu trú</p>
+        <span class="explore-btn-cta">Khám phá ngay <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="cam-nang.html?tab=tab-meo" class="explore-card card-amber">
+        <div class="explore-icon-ring"><i class="fas fa-lightbulb"></i></div>
+        <h3 data-i18n="explore-c3-t">Mẹo du lịch</h3>
+        <p data-i18n="explore-c3-d">Kinh nghiệm & quy định xanh</p>
+        <span class="explore-btn-cta">Khám phá ngay <i class="fas fa-arrow-right"></i></span>
+      </a>
+      <a href="cam-nang.html?tab=tab-lich-trinh" class="explore-card card-orange">
+        <div class="explore-icon-ring"><i class="fas fa-calendar-alt"></i></div>
+        <h3 data-i18n="explore-c4-t">Lịch trình cụ thể</h3>
+        <p data-i18n="explore-c4-d">Gợi ý tour 1 ngày & 2 ngày</p>
+        <span class="explore-btn-cta">Khám phá ngay <i class="fas fa-arrow-right"></i></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- FEATURED PLACES -->
+  <section class="featured-section" id="noi-bat">
+    <div class="section-header">
+      <h2 class="section-title" data-i18n="feat-title">ĐỊA ĐIỂM NỔI BẬT</h2>
+      <p class="section-subtitle" data-i18n="feat-subtitle">Khám phá những nét đặc trưng của Thạnh An</p>
+    </div>
+    <div class="featured-wrapper">
+      <button class="carousel-btn prev" onclick="moveCarousel(-1)"><i class="fas fa-chevron-left"></i></button>
+      <div class="featured-track-container">
+        <div class="featured-track" id="featured-track">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+      <button class="carousel-btn next" onclick="moveCarousel(1)"><i class="fas fa-chevron-right"></i></button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer" id="lien-he">
+    <div class="footer-grid">
+      <div class="footer-col footer-brand-col">
+        <div class="footer-brand-row">
+          <img src="logo.png" alt="Logo" class="footer-logo">
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer-social">MẠNG XÃ HỘI</h4>
+        <ul>
+          <li><a href="https://www.facebook.com/share/183m2v3bUu/" target="_blank"><i class="fab fa-facebook fa-fw"></i> Facebook</a></li>
+          <li><a href="https://www.instagram.com/youth.uel" target="_blank"><i class="fab fa-instagram fa-fw"></i> Instagram</a></li>
+          <li><a href="https://www.tiktok.com/@teuthichdichoi" target="_blank"><i class="fab fa-tiktok fa-fw"></i> TikTok</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer-contact">THÔNG TIN LIÊN HỆ</h4>
+        <ul class="contact-list">
+          <li><i class="fas fa-phone"></i> <span>(028) 3 7244 555</span></li>
+          <li><i class="fas fa-envelope"></i> <span>doanthanhnien@uel.edu.vn</span></li>
+          <li><i class="fas fa-map-marker-alt"></i> <span data-i18n="footer-address">Phòng A.210, 669 Đỗ Mười, Linh Xuân, TP.HCM</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p data-i18n="footer-copy">© 2026 Đoàn Trường Đại học Kinh tế - Luật, ĐHQG-HCM.</p>
+    </div>
+  </footer>
+
+  <!-- SCROLL TOP -->
+  <button class="scroll-top-fab" id="scroll-top-fab" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="thanh_an_geo.js"></script>
+  <script>
+    (function() {
+      function initHomepageMap() {
+        var mapContainer = document.getElementById('overview-map');
+        if (!mapContainer || typeof L === 'undefined') return;
+        if (mapContainer._leaflet_id) return;
+
+        var overviewMap = L.map('overview-map', {
+          center: [10.467, 106.896],
+          zoom: 13,
+          minZoom: 10,
+          maxZoom: 18,
+          maxBoundsViscosity: 0.8
+        });
+
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri'
+        }).addTo(overviewMap);
+
+        if (typeof thanhAnGeoData !== 'undefined') {
+          var geoLayer = L.geoJSON(thanhAnGeoData, {
+            style: {
+              color: '#ff2222',
+              weight: 3.5,
+              fillColor: 'rgba(13, 148, 136, 0.15)',
+              fillOpacity: 0.15,
+              interactive: false
+            }
+          }).addTo(overviewMap);
+
+          try {
+            var bounds = geoLayer.getBounds();
+            if (bounds.isValid()) {
+              overviewMap.fitBounds(bounds, { padding: [18, 18] });
+              overviewMap.setMaxBounds(bounds.pad(0.35));
+            }
+          } catch(e) {}
+        }
+
+        if (typeof firebase !== 'undefined' && firebase.firestore) {
+          firebase.firestore().collection('places').get().then(function(snap) {
+            snap.forEach(function(doc) {
+              var p = doc.data();
+              if (p.lat && p.lng) {
+                var catColor = '#0284c7';
+                var catIcon = 'fas fa-camera';
+                var catName = p.type || p.category || 'Địa điểm';
+
+                if (p.type === 'an-uong' || catName.indexOf('Ẩm thực') !== -1) {
+                  catColor = '#ea580c'; catIcon = 'fas fa-utensils';
+                } else if (p.type === 'luu-tru' || catName.indexOf('Lưu trú') !== -1) {
+                  catColor = '#2563eb'; catIcon = 'fas fa-bed';
+                } else if (p.type === 'dich-vu' || catName.indexOf('Dịch vụ') !== -1) {
+                  catColor = '#7c3aed'; catIcon = 'fas fa-concierge-bell';
+                }
+
+                var customIcon = L.divIcon({
+                  className: 'custom-map-pin',
+                  html: '<div style="background:' + catColor + ';color:white;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.4);border:2px solid white;font-size:14px;"><i class="' + catIcon + '"></i></div>',
+                  iconSize: [34, 34],
+                  iconAnchor: [17, 34],
+                  popupAnchor: [0, -34]
+                });
+
+                L.marker([p.lat, p.lng], { icon: customIcon })
+                  .addTo(overviewMap)
+                  .bindPopup('<div style="font-family:sans-serif; text-align:center; padding:4px;"><b>' + p.name + '</b><br><span style="font-size:12px; color:#64748b;">' + catName + '</span></div>');
+              }
+            });
+          }).catch(function(e) {});
+        }
+
+        setTimeout(function() {
+          overviewMap.invalidateSize();
+        }, 300);
+      }
+
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        setTimeout(initHomepageMap, 100);
+      } else {
+        document.addEventListener('DOMContentLoaded', initHomepageMap);
+      }
+      window.addEventListener('load', initHomepageMap);
+    })();
+  </script>
+  <script src="home.js?v=78"></script>
+</body>
+</html>

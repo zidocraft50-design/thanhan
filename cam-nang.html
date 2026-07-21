@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cẩm nang du lịch Thạnh An | Công trình Mùa hè Xanh UEL</title>
+    <!-- Include home.css -->
+    <link rel="stylesheet" href="home.css?v=78">
+    
+    <!-- External Libraries -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --primary-light: #e0f2fe;
+            --accent: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9fafb;
+            color: #333;
+            scroll-behavior: smooth;
+        }
+
+        /* Navbar (Strictly 5 Items & Specific Structure) */
+        
+        
+        
+        
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+            margin: 0;
+            padding: 0;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #444;
+            font-weight: bold;
+            font-size: 1.05rem;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+        .nav-right-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .nav-right-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-family: inherit;
+        }
+        .lang-toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+        }
+        .nav-toggle {
+            display: none;
+        }
+        
+        @media (max-width: 850px) {
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: white;
+                padding: 20px 0;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                text-align: center;
+            }
+            .nav-links.open { display: flex; }
+            .nav-toggle { display: block !important; }
+        }
+
+        /* Page Banner */
+        
+        
+        .page-banner p {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        /* Sticky Sub-Navigation (4 Pillars) */
+        .sticky-tabs {
+            position: sticky;
+            top: 65px; /* Adjust based on navbar height */
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            z-index: 990;
+            padding: 15px 0;
+            overflow-x: auto;
+            border-bottom: 1px solid #eee;
+        }
+        .tabs-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            min-width: max-content;
+        }
+        .tab-btn {
+            background: white;
+            border: 1px solid #e5e7eb;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #555;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .tab-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-color: var(--primary-light);
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+        }
+
+        /* Tab Content Area */
+        .tab-content {
+            display: none;
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 60vh;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            text-align: center;
+            color: var(--primary-dark);
+            font-size: 2rem;
+            margin-bottom: 35px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* ================= TAB 1: CÁCH DI CHUYỂN ================= */
+        .timeline-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .step-card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            text-align: center;
+            border-top: 4px solid var(--primary);
+            position: relative;
+        }
+        .step-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+        .step-card h3 {
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        .step-card p { color: #666; line-height: 1.5; margin: 0; }
+        .step-number {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 3px solid white;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        .info-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+        .info-box h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .info-list li {
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #e5e7eb;
+            padding-bottom: 8px;
+            color: #444;
+        }
+        .info-list li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .note-box {
+            background: #fffbeb;
+            border-left: 4px solid var(--accent);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 20px;
+            color: #92400e;
+        }
+
+        /* ================= TAB 2: KHÁM PHÁ ĐỊA ĐIỂM ================= */
+        #map-container {
+            position: relative;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 2px solid white;
+        }
+        #map {
+            height: 450px;
+            width: 100%;
+            z-index: 1;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: white;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-weight: bold;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.2);
+        }
+        
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .place-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+        .place-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .place-img-wrapper {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+        .place-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        .place-card:hover .place-img {
+            transform: scale(1.05);
+        }
+        .place-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            color: var(--primary-dark);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .place-info {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .place-title {
+            margin: 0 0 10px;
+            color: var(--primary-dark);
+            font-size: 1.25rem;
+            line-height: 1.3;
+        }
+        .place-meta {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .place-meta i {
+            color: var(--accent);
+            margin-top: 3px;
+            width: 14px;
+            text-align: center;
+        }
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: var(--primary);
+            font-size: 1.5rem;
+            grid-column: 1 / -1;
+        }
+
+        /* Place Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 850px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: white;
+            color: #333;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-size: 1.2rem;
+            z-index: 10;
+            transition: 0.3s;
+        }
+        .modal-close:hover {
+            background: #f1f1f1;
+            color: var(--primary);
+            transform: rotate(90deg);
+        }
+        .modal-banner {
+            height: 300px;
+            width: 100%;
+            object-fit: cover;
+        }
+        .modal-body {
+            padding: 30px;
+        }
+        .modal-title {
+            font-size: 2.2rem;
+            color: var(--primary-dark);
+            margin: 0 0 10px;
+        }
+        .modal-desc {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+        }
+        .modal-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .modal-meta-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            color: #334155;
+        }
+        .modal-meta-item i {
+            color: var(--primary);
+            font-size: 1.2rem;
+            margin-top: 2px;
+        }
+        .modal-meta-item strong {
+            display: block;
+            font-size: 0.85rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ================= TAB 3: MẸO DU LỊCH ================= */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+        .tip-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            text-align: center;
+            transition: 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        .tip-card:hover {
+            transform: translateY(-5px);
+            border-bottom-color: var(--accent);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+        .tip-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 20px;
+        }
+        .tip-card h3 {
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        .tip-card p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+        
+        .green-rules {
+            background: linear-gradient(to right, #e6f4ea, #dcfce7);
+            border-radius: 15px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .green-rules::before {
+            content: '\f4d8'; /* Leaf icon */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: -20px;
+            bottom: -20px;
+            font-size: 10rem;
+            color: rgba(34, 197, 94, 0.1);
+            transform: rotate(-15deg);
+        }
+        .green-rules h3 {
+            color: #166534;
+            text-align: center;
+            margin-top: 0;
+            font-size: 1.8rem;
+            position: relative;
+        }
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            position: relative;
+        }
+        .rule-item {
+            text-align: center;
+            padding: 25px 15px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 12px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+        .rule-item i {
+            font-size: 2.5rem;
+            color: #16a34a;
+            margin-bottom: 15px;
+        }
+        .rule-item h4 {
+            color: #0369a1;
+            margin: 0 0 10px;
+        }
+        .rule-item p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+
+        /* ================= TAB 4: LỊCH TRÌNH ================= */
+        .itinerary-toggles {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        .iti-btn {
+            background: white;
+            border: 2px solid var(--primary);
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            color: var(--primary);
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+        }
+        .iti-btn:hover {
+            background: var(--primary-light);
+        }
+        .iti-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+        }
+        
+        .itinerary-view { display: none; }
+        .itinerary-view.active { display: block; animation: fadeIn 0.4s ease; }
+
+        .timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 90px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #bae6fd;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 35px;
+            padding-left: 150px;
+        }
+        .timeline-item:last-child { margin-bottom: 0; }
+        
+        .timeline-icon {
+            position: absolute;
+            left: 71px;
+            top: 10px;
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #e0f2fe, 0 4px 10px rgba(2, 132, 199, 0.2);
+            font-size: 1rem;
+        }
+        .timeline-time {
+            position: absolute;
+            left: 0;
+            top: 18px;
+            width: 65px;
+            font-weight: 800;
+            color: #0284c7;
+            font-size: 0.95rem;
+            text-align: right;
+            background: transparent;
+            padding: 0;
+            letter-spacing: -0.5px;
+        }
+        .timeline-content {
+            background: white;
+            padding: 22px 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary);
+            position: relative;
+            border: 1px solid #f1f5f9;
+            border-left-width: 4px;
+            border-left-color: var(--primary);
+        }
+        .timeline-content::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 20px;
+            border-width: 7px 10px 7px 0;
+            border-style: solid;
+            border-color: transparent var(--primary) transparent transparent;
+        }
+        .timeline-content h4 {
+            margin: 0 0 10px;
+            color: var(--primary-dark);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .timeline-content p {
+            margin: 0;
+            color: #555;
+            line-height: 1.6;
+        }
+        .timeline-day-header {
+            background: var(--primary-dark);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 30px;
+            font-weight: bold;
+            position: relative;
+            z-index: 2;
+            margin-left: 20px;
+        }
+
+        /* Footer Placeholder */
+        .footer {
+            background: #1f2937;
+            color: #f3f4f6;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR (Strictly 5 items as requested) -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-container">
+        <div class="nav-logo">
+          <img src="logo.png" alt="Logo" class="logo-img" onerror="this.src='https://via.placeholder.com/45?text=Logo'">
+          
+        </div>
+                    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="tong-quan.html">Giới thiệu chung</a></li>
+        <li><a href="cam-nang.html" class="active">Cẩm nang du lịch</a></li>
+        <li><a href="cam-nang-so.html">Cẩm nang số</a></li>
+        <li><a href="hinh-anh.html">Hình ảnh</a></li>
+        <li><a href="index.html#lien-he">Liên hệ</a></li>
+      </ul>
+        <div class="nav-right-actions">
+          <button class="lang-toggle-btn" onclick="toggleLang()" title="Switch language">
+            <i class="fas fa-globe"></i> <span id="lang-label">EN</span>
+          </button>
+          <button class="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- PAGE BANNER -->
+    <header class="page-banner">
+        <h1>CẨM NANG DU LỊCH THẠNH AN</h1>
+        <p>Hướng dẫn trọn gói: Di chuyển, Địa điểm, Mẹo du lịch & Lịch trình</p>
+    </header>
+
+    <!-- STICKY SUB-NAVIGATION BAR (4 Pillar Tabs) -->
+    <div class="sticky-tabs">
+        <div class="tabs-container">
+            <button class="tab-btn active" data-target="tab-di-chuyen" onclick="switchTab('tab-di-chuyen')">
+                <i class="fas fa-ship"></i> Cách di chuyển
+            </button>
+            <button class="tab-btn" data-target="tab-kham-pha" onclick="switchTab('tab-kham-pha')">
+                <i class="fas fa-map-marker-alt"></i> Khám phá địa điểm
+            </button>
+            <button class="tab-btn" data-target="tab-meo" onclick="switchTab('tab-meo')">
+                <i class="fas fa-lightbulb"></i> Mẹo du lịch
+            </button>
+            <button class="tab-btn" data-target="tab-lich-trinh" onclick="switchTab('tab-lich-trinh')">
+                <i class="fas fa-clipboard-list"></i> Lịch trình cụ thể
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= TAB 1: CÁCH DI CHUYỂN (EXACT MATCH TO REFERENCE SCREENSHOT) ================= -->
+    <section id="tab-di-chuyen" class="tab-content active">
+        <div class="travel-guide-wrapper">
+            <h2 class="guide-main-title">CÁCH DI CHUYỂN</h2>
+            <p class="guide-subtitle">Lộ trình tổng quát từ TP.HCM đến đảo Thạnh An</p>
+
+            <!-- Table 1: Route Summary Table (Dark Teal Header + Step Badges) -->
+            <div class="route-table-container">
+                <div class="responsive-table-scroll">
+                    <table class="route-custom-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 32%;">CHẶNG</th>
+                                <th style="width: 43%;">CHI TIẾT</th>
+                                <th style="width: 25%;">GIÁ/VÉ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="step-col-box">
+                                        <span class="num-step-circle">01</span>
+                                        <div class="step-route-info">
+                                            <i class="fas fa-map-marker-alt route-icon"></i>
+                                            <span><strong>TP.HCM ➔ Phà Bình Khánh</strong></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>43B Rừng Sác, xã Bình Khánh</td>
+                                <td>
+                                    Xe máy 1 người: <strong>7.000đ</strong><br>
+                                    Xe máy 2 người: <strong>9.000đ</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="step-col-box">
+                                        <span class="num-step-circle">02</span>
+                                        <div class="step-route-info">
+                                            <i class="fas fa-ship route-icon"></i>
+                                            <span><strong>Phà Bình Khánh ➔ Bến phà Tắc Suất</strong></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>~43km đường Rừng Sác (1 tiếng xe máy; đường thẳng, dễ đi)</td>
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="step-col-box">
+                                        <span class="num-step-circle">03</span>
+                                        <div class="step-route-info">
+                                            <i class="fas fa-ticket-alt route-icon"></i>
+                                            <span><strong>Gửi xe tại bến phà Tắc Suất</strong></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Các quán nước gần bến</td>
+                                <td>
+                                    Qua đêm: <strong>20.000đ</strong><br>
+                                    1 ngày: <strong>10.000đ</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="step-col-box">
+                                        <span class="num-step-circle">04</span>
+                                        <div class="step-route-info">
+                                            <i class="fas fa-ship route-icon"></i>
+                                            <span><strong>Bến phà Tắc Suất ➔ Đảo Thạnh An</strong></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    Mua vé phà, lên phà sang đảo<br>
+                                    <span class="schedule-pill-light"><i class="far fa-clock"></i> Lịch phà: 6:30, 9:00, 10:30, 12:00, 14:00, 17:00</span>
+                                </td>
+                                <td><span class="big-price-teal">20.000đ/người</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section 2: LỰA CHỌN PHƯƠNG TIỆN DI CHUYỂN -->
+            <div class="section-sub-header">
+                <i class="fas fa-compass sub-header-icon"></i>
+                <h3>LỰA CHỌN PHƯƠNG TIỆN DI CHUYỂN</h3>
+            </div>
+            
+            <div class="vehicles-grid-2col">
+                <!-- Vehicle 1: Xe máy -->
+                <div class="vehicle-card card-motorbike">
+                    <span class="ribbon-recommend">KHUYẾN KHÍCH</span>
+                    <div class="vehicle-card-header">
+                        <div class="vehicle-icon-ring ring-green"><i class="fas fa-motorcycle"></i></div>
+                        <h4>Xe máy (khuyến khích)</h4>
+                    </div>
+                    <div class="vehicle-pro-con">
+                        <div class="point-row pro-point">
+                            <span class="pro-icon"><i class="fas fa-thumbs-up"></i></span>
+                            <p><strong>Ưu điểm:</strong> Chủ động thời gian, tiết kiệm chi phí, dễ gửi xe</p>
+                        </div>
+                        <div class="point-row con-point">
+                            <span class="con-icon"><i class="fas fa-minus-circle"></i></span>
+                            <p><strong>Nhược điểm:</strong> Cần sức khỏe, tự lái, trời nắng và mưa ảnh hưởng</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vehicle 2: Xe buýt -->
+                <div class="vehicle-card card-bus">
+                    <div class="vehicle-card-header">
+                        <div class="vehicle-icon-ring ring-blue"><i class="fas fa-bus"></i></div>
+                        <h4>Xe buýt (Tuyến 20, 90 & 75)</h4>
+                    </div>
+                    <div class="vehicle-pro-con">
+                        <div class="point-row pro-point">
+                            <span class="pro-icon"><i class="fas fa-route"></i></span>
+                            <p><strong>Các tuyến chính:</strong> 
+                              <br>• <strong>Tuyến 20 + 90:</strong> Bến Thành ➔ Phà Bình Khánh (Buýt 20), qua phà nối tiếp Buýt 90 ➔ Bến xe Tắc Suất.
+                              <br>• <strong>Tuyến 75:</strong> Tốc hành Bến Thành ➔ Cần Thạnh / Bến Tắc Suất.
+                            </p>
+                        </div>
+                        <div class="point-row pro-point" style="margin-top: 8px;">
+                            <span class="pro-icon"><i class="fas fa-thumbs-up"></i></span>
+                            <p><strong>Ưu điểm:</strong> An toàn, mát mẻ, có trợ giá cho Học sinh - Sinh viên</p>
+                        </div>
+                        <div class="point-row con-point" style="margin-top: 8px;">
+                            <span class="con-icon"><i class="fas fa-minus-circle"></i></span>
+                            <p><strong>Nhược điểm:</strong> Cần đổi tuyến tại phà Bình Khánh, di chuyển ~2 tiếng</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: LƯU Ý KHI DI CHUYỂN -->
+            <div class="section-sub-header">
+                <span class="exclamation-badge">!</span>
+                <h3>LƯU Ý KHI DI CHUYỂN</h3>
+            </div>
+
+            <div class="notes-stack-rows">
+                <div class="row-note-item note-theme-orange">
+                    <div class="note-circle-icon"><i class="far fa-clock"></i></div>
+                    <div class="note-desc-text">
+                        <strong>Không nên đi chuyến phà 17g00 về</strong> vì đường Rừng Sác tối, ít đèn, khó đi.
+                    </div>
+                </div>
+                <div class="row-note-item note-theme-green">
+                    <div class="note-circle-icon"><i class="far fa-money-bill-alt"></i></div>
+                    <div class="note-desc-text">
+                        <strong>Chuẩn bị tiền tiền mặt</strong> để mua vé phà, ăn uống, chi tiêu trên đảo.
+                    </div>
+                </div>
+                <div class="row-note-item note-theme-blue">
+                    <div class="note-circle-icon"><i class="far fa-user"></i></div>
+                    <div class="note-desc-text">
+                        <strong>Nếu bị say sóng</strong>, nên chuẩn bị sẵn thuốc chống say.
+                    </div>
+                </div>
+                <div class="row-note-item note-theme-purple">
+                    <div class="note-circle-icon"><i class="far fa-calendar-alt"></i></div>
+                    <div class="note-desc-text">
+                        <strong>Hỏi kỹ bác tài phà trước khi lên</strong>, tránh lộn nhầm phà đi Vũng Tàu.
+                    </div>
+                </div>
+                <div class="row-note-item note-theme-pink">
+                    <div class="note-circle-icon"><i class="far fa-id-card"></i></div>
+                    <div class="note-desc-text">
+                        <strong>Mang theo thẻ sinh viên</strong> để được trợ giá vé xe buýt (nếu có).
+                    </div>
+                </div>
+                <div class="row-note-item note-theme-yellow">
+                    <div class="note-circle-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="note-desc-text">
+                        <strong>Xe buýt ít chuyến</strong>, nên đi xe cá nhân sẽ chủ động hơn.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ================= TAB 2: KHÁM PHÁ ĐỊA ĐIỂM ================= -->
+    <section id="tab-kham-pha" class="tab-content">
+        <h2 class="section-title">Khám Phá Địa Điểm Nổi Bật</h2>
+        
+        <!-- Map Container -->
+        <div id="map-container">
+            <div id="map"></div>
+        </div>
+
+        <!-- Filter Sub-tabs -->
+        <div class="filter-tabs" id="places-filter">
+            <button class="filter-btn active" data-type="all">Tất cả địa điểm</button>
+            <button class="filter-btn" data-type="sightseeing">Tham quan</button>
+            <button class="filter-btn" data-type="food">Ẩm thực</button>
+            <button class="filter-btn" data-type="accommodation">Lưu trú</button>
+        </div>
+
+        <!-- Places Grid -->
+        <div class="places-grid" id="places-grid">
+            <div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Đang tải dữ liệu...</div>
+            <!-- Populated via JS -->
+        </div>
+    </section>
+
+    <!-- ================= TAB 3: MẸO DU LỊCH ================= -->
+    <section id="tab-meo" class="tab-content">
+        <h2 class="section-title">Mẹo Du Lịch & Cẩm Nang Bỏ Túi</h2>
+        
+        <div class="tips-grid">
+            <div class="tip-card tip-theme-money">
+                <div class="tip-icon-ring"><i class="fas fa-money-bill-wave"></i></div>
+                <h3>Chuẩn bị tiền mặt</h3>
+                <p>Trên đảo không có cây ATM. Dù hiện nay một số quán có quét mã QR, nhưng bạn vẫn nên mang đủ tiền mặt để mua vé tàu, ăn vặt và dự phòng.</p>
+            </div>
+            <div class="tip-card tip-theme-wifi">
+                <div class="tip-icon-ring"><i class="fas fa-wifi"></i></div>
+                <h3>Sóng 4G & Điện</h3>
+                <p>Sóng điện thoại và 4G (Viettel, Vina, Mobi) hoạt động bình thường. Đảo đã có điện lưới quốc gia 24/24 nên không lo bị cắt điện.</p>
+            </div>
+            <div class="tip-card tip-theme-water">
+                <div class="tip-icon-ring"><i class="fas fa-tint"></i></div>
+                <h3>Nước sinh hoạt</h3>
+                <p>Nước ngọt trên đảo được vận chuyển từ đất liền. Hãy sử dụng tiết kiệm nước sinh hoạt khi lưu trú tại các homestay để hỗ trợ người dân.</p>
+            </div>
+            <div class="tip-card tip-theme-sun">
+                <div class="tip-icon-ring"><i class="fas fa-sun"></i></div>
+                <h3>Thời điểm lý tưởng</h3>
+                <p>Trừ những tháng mưa bão (tháng 7 - 9), Thạnh An mùa nào cũng đẹp. Đẹp nhất là đi vào mùa khô từ tháng 12 đến tháng 5.</p>
+            </div>
+        </div>
+
+        <!-- Quy định xanh -->
+        <div class="green-rules">
+            <h3>Cùng Nhau Bảo Vệ Thạnh An Xanh</h3>
+            <p style="text-align: center; color: #0369a1; margin-bottom: 20px;">Du lịch trách nhiệm - Giảm thiểu tác động đến môi trường đảo.</p>
+            <div class="rules-grid">
+                <div class="rule-item rule-theme-red">
+                    <div class="rule-icon-ring"><i class="fas fa-ban"></i></div>
+                    <h4>Nói không với nhựa 1 lần</h4>
+                    <p>Hạn chế tối đa sử dụng túi nilon, ống hút, hộp xốp khi mua sắm và ăn uống trên đảo.</p>
+                </div>
+                <div class="rule-item rule-theme-green">
+                    <div class="rule-icon-ring"><i class="fas fa-bottle-water"></i></div>
+                    <h4>Mang bình cá nhân</h4>
+                    <p>Chuẩn bị sẵn bình nước cá nhân thay vì mua nhiều chai nhựa nhỏ.</p>
+                </div>
+                <div class="rule-item rule-theme-amber">
+                    <div class="rule-icon-ring"><i class="fas fa-recycle"></i></div>
+                    <h4>Bỏ rác đúng nơi</h4>
+                    <p>Không vứt rác xuống biển. Thu gom rác cá nhân và bỏ vào thùng rác công cộng.</p>
+                </div>
+                <div class="rule-item rule-theme-blue">
+                    <div class="rule-icon-ring"><i class="fas fa-fish"></i></div>
+                    <h4>Bảo vệ hệ sinh thái</h4>
+                    <p>Không bẻ san hô, không bắt các loài sinh vật biển non, tôn trọng tự nhiên.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= TAB 4: LỊCH TRÌNH ================= -->
+    <section id="tab-lich-trinh" class="tab-content">
+        <h2 class="section-title">Gợi Ý Lịch Trình Tour</h2>
+        
+        <div class="itinerary-toggles" style="margin-bottom: 25px;">
+            <button class="iti-btn active" onclick="switchItinerary('1day')"><i class="fas fa-sun"></i> Tour 1 Ngày (Thạnh An)</button>
+            <button class="iti-btn" onclick="switchItinerary('2days')"><i class="fas fa-moon"></i> Tour 2 Ngày 1 Đêm (Thạnh An - Thiềng Liềng)</button>
+        </div>
+
+        <!-- 1 Day Itinerary -->
+        <div id="iti-1day" class="itinerary-view active">
+            <div style="background: #ffffff; padding: 25px 30px; border-radius: 16px; border: 1px solid #e0f2fe; margin: 0 auto 30px auto; max-width: 850px; text-align: center; box-shadow: 0 4px 20px rgba(2, 132, 199, 0.06);">
+                <h3 style="margin: 0 0 8px 0; color: #0369a1; font-weight: 800; font-size: 1.35rem;">Tour 1 Ngày: Thạnh An – Một ngày sống chậm giữa biển trời</h3>
+                <p style="margin: 0 0 16px 0; color: #64748b; font-size: 0.98rem; line-height: 1.5;">Hành trình trải nghiệm làng chài ven biển, đường đá chắn sóng, bè nuôi hải sản Trường Thạnh và hoàng hôn rực rỡ.</p>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+                  <span style="background: #e0f2fe; color: #0369a1; padding: 6px 14px; border-radius: 20px; font-size: 0.88rem; font-weight: 700;"><i class="fas fa-clock"></i> 05:30 – 19:00</span>
+                  <span style="background: #e0f2fe; color: #0369a1; padding: 6px 14px; border-radius: 20px; font-size: 0.88rem; font-weight: 700;"><i class="fas fa-users"></i> Nhóm bạn, gia đình</span>
+                  <span style="background: #e0f2fe; color: #0369a1; padding: 6px 14px; border-radius: 20px; font-size: 0.88rem; font-weight: 700;"><i class="fas fa-walking"></i> Mức vận động: Nhẹ</span>
+                </div>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-car"></i></div>
+                    <div class="timeline-time">05:30</div>
+                    <div class="timeline-content">
+                        <h4>Khởi hành từ trung tâm TP.HCM</h4>
+                        <p>Di chuyển theo đường Rừng Sác hướng về phà Bình Khánh và Bến tàu Tắc Suất (Cần Giờ).</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-ticket-alt"></i></div>
+                    <div class="timeline-time">08:30</div>
+                    <div class="timeline-content">
+                        <h4>Bến tàu Tắc Suất - Mua vé sang đảo</h4>
+                        <p>Gửi xe tại bến tàu Tắc Suất, mua vé tàu sang xã đảo Thạnh An *(Nên kiểm tra lịch tàu trước ngày đi)*.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-fish"></i></div>
+                    <div class="timeline-time">09:30</div>
+                    <div class="timeline-content">
+                        <h4>Bến tàu Thạnh An & Khám phá Làng chài</h4>
+                        <p>Khám phá con đường bê tông nhỏ trong khu dân cư, ngắm nhịp sống bến cá của người dân địa phương.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-camera"></i></div>
+                    <div class="timeline-time">10:00</div>
+                    <div class="timeline-content">
+                        <h4>Đường đá ven biển Thạnh An</h4>
+                        <p>Dạo bờ kè đê đá ngắm biển mênh mông, đón gió và lưu lại những bức ảnh kỷ niệm tuyệt đẹp.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-utensils"></i></div>
+                    <div class="timeline-time">11:00</div>
+                    <div class="timeline-content">
+                        <h4>Bè hải sản Trường Thạnh & Ăn trưa</h4>
+                        <p>Đi thuyền nhỏ ra bè hải sản Trường Thạnh tìm hiểu nuôi thủy sản & dùng bữa trưa hải sản tươi sống *(Hàu nướng mỡ hành, tôm/cua hấp, cá chiên, lẩu hải sản)*.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-store"></i></div>
+                    <div class="timeline-time">13:30</div>
+                    <div class="timeline-content">
+                        <h4>Khu dân cư Thạnh Bình</h4>
+                        <p>Khám phá đường làng Thạnh Bình, ghé bến cá nhỏ và mua đặc sản hải sản khô về làm quà.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-glass-cheers"></i></div>
+                    <div class="timeline-time">14:30</div>
+                    <div class="timeline-content">
+                        <h4>Bờ kè Thạnh An - Thư giãn</h4>
+                        <p>Uống dừa nước mát lạnh tại bờ kè và ngắm cảnh cửa biển yên bình.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-ship"></i></div>
+                    <div class="timeline-time">15:30</div>
+                    <div class="timeline-content">
+                        <h4>Bến tàu Thạnh An về Tắc Suất</h4>
+                        <p>Lên tàu trở về bến Tắc Suất.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-coffee"></i></div>
+                    <div class="timeline-time">16:30</div>
+                    <div class="timeline-content">
+                        <h4>Trạm dừng chân Nhà Xanh Cần Giờ</h4>
+                        <p>Dừng ăn bánh canh tôm tít và mua quà đặc sản Cần Giờ.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-home"></i></div>
+                    <div class="timeline-time">19:00</div>
+                    <div class="timeline-content">
+                        <h4>Về đến TP.HCM</h4>
+                        <p>Kết thúc chuyến trải nghiệm Thạnh An 1 ngày ý nghĩa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2 Days Itinerary -->
+        <div id="iti-2days" class="itinerary-view">
+            <div style="background: #ffffff; padding: 25px 30px; border-radius: 16px; border: 1px solid #e0f2fe; margin: 0 auto 30px auto; max-width: 850px; text-align: center; box-shadow: 0 4px 20px rgba(2, 132, 199, 0.06);">
+                <h3 style="margin: 0 0 8px 0; color: #0369a1; font-weight: 800; font-size: 1.35rem;">Tour 2 Ngày 1 Đêm: Thạnh An – Thiềng Liềng: Hành trình làng chài và vị ngọt nghề muối</h3>
+                <p style="margin: 0 0 16px 0; color: #64748b; font-size: 0.98rem; line-height: 1.5;">Lưu trú Homestay Mười Giạ (Thiềng Liềng), khám phá cung đường oval 4km, trải nghiệm làm muối & Đờn ca tài tử.</p>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+                  <span style="background: #e0f2fe; color: #0369a1; padding: 6px 14px; border-radius: 20px; font-size: 0.88rem; font-weight: 700;"><i class="fas fa-clock"></i> 2 Ngày 1 Đêm</span>
+                  <span style="background: #e0f2fe; color: #0369a1; padding: 6px 14px; border-radius: 20px; font-size: 0.88rem; font-weight: 700;"><i class="fas fa-hotel"></i> Homestay Mười Giạ</span>
+                  <span style="background: #e0f2fe; color: #0369a1; padding: 6px 14px; border-radius: 20px; font-size: 0.88rem; font-weight: 700;"><i class="fas fa-industry"></i> Trải nghiệm nghề muối</span>
+                </div>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-day-header">Ngày 1: TP.HCM – Thạnh An – Thiềng Liềng</div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-car"></i></div>
+                    <div class="timeline-time">05:30 - 08:30</div>
+                    <div class="timeline-content">
+                        <h4>TP.HCM đến Bến Tắc Suất</h4>
+                        <p>Khởi hành từ TP.HCM qua phà Bình Khánh sang bến Tắc Suất mua vé tàu sang Thạnh An.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-camera"></i></div>
+                    <div class="timeline-time">09:30 - 11:00</div>
+                    <div class="timeline-content">
+                        <h4>Đường đá ven biển Thạnh An</h4>
+                        <p>Dạo bờ kè đê đá chắn sóng ngắm biển và tham quan khu trung tâm xã đảo.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-utensils"></i></div>
+                    <div class="timeline-time">11:30</div>
+                    <div class="timeline-content">
+                        <h4>Hải sản – Homestay Trường Thạnh</h4>
+                        <p>Ăn trưa hải sản tươi sống tại khu phục vụ bè Trường Thạnh.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-ship"></i></div>
+                    <div class="timeline-time">13:30</div>
+                    <div class="timeline-content">
+                        <h4>Tàu thủy 7km sang ấp Thiềng Liềng</h4>
+                        <p>Di chuyển tuyến đường thủy 7km sang ấp đảo Thiềng Liềng yên bình.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-key"></i></div>
+                    <div class="timeline-time">14:30</div>
+                    <div class="timeline-content">
+                        <h4>Nhận phòng Homestay Mười Giạ</h4>
+                        <p>Nhận phòng lưu trú tại Homestay Mười Giạ *(Phương án dự phòng: Ba Huyền, Chín Thơ, Thiềng Liềng Homestay)*.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-biking"></i></div>
+                    <div class="timeline-time">15:30 - 17:00</div>
+                    <div class="timeline-content">
+                        <h4>Cung đường oval Thiềng Liềng & Núi Giồng Chùa</h4>
+                        <p>Đạp xe cung đường oval 4km ngắm ruộng muối và tham quan núi đá Giồng Chùa.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-sun"></i></div>
+                    <div class="timeline-time">17:30</div>
+                    <div class="timeline-content">
+                        <h4>Ngắm hoàng hôn Ruộng muối Thiềng Liềng</h4>
+                        <p>Đón hoàng hôn lung linh trên cánh đồng muối kết tinh trắng xóa.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-concierge-bell"></i></div>
+                    <div class="timeline-time">18:30</div>
+                    <div class="timeline-content">
+                        <h4>Ăn tối tại Homestay Mười Giạ</h4>
+                        <p>Thưởng thức cơm gia đình với cá kho/chiên, tôm hấp, canh chua cá và nước nha đam sương sâm.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-music"></i></div>
+                    <div class="timeline-time">20:00</div>
+                    <div class="timeline-content">
+                        <h4>Giao lưu Đờn ca tài tử</h4>
+                        <p>Giao lưu âm nhạc truyền thống Đờn ca tài tử cùng người dân địa phương.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-day-header" style="margin-top: 30px;">Ngày 2: Trải nghiệm Thiềng Liềng – TP.HCM</div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-sun"></i></div>
+                    <div class="timeline-time">06:00 - 07:00</div>
+                    <div class="timeline-content">
+                        <h4>Đón bình minh & Ăn sáng</h4>
+                        <p>Đón bình minh ruộng muối, ăn sáng cháo hải sản / bánh mì tôm tít tại Homestay Mười Giạ.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-industry"></i></div>
+                    <div class="timeline-time">07:30</div>
+                    <div class="timeline-content">
+                        <h4>Trải nghiệm Nghề muối Thiềng Liềng</h4>
+                        <p>Học hỏi quy trình dẫn nước, phơi nước, cào muối và thu hoạch muối tinh khiết.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-anchor"></i></div>
+                    <div class="timeline-time">09:00</div>
+                    <div class="timeline-content">
+                        <h4>Làng bè nuôi hàu Kênh 50</h4>
+                        <p>Tham quan khu lồng bè nuôi hàu Kênh 50 trong rừng ngập mặn.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon"><i class="fas fa-ship"></i></div>
+                    <div class="timeline-time">13:00 - 19:00</div>
+                    <div class="timeline-content">
+                        <h4>Lên tàu về đất liền - Trạm Nhà Xanh - TP.HCM</h4>
+                        <p>Trở về Thạnh An, nối chuyến về bến Tắc Suất, ghé trạm dừng chân Nhà Xanh Cần Giờ và kết thúc tour tại TP.HCM lúc 19:00.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WARNING BOX -->
+            <div style="background: #fef2f2; border-left: 5px solid #ef4444; border-radius: 10px; padding: 16px 20px; margin-top: 25px;">
+                <h4 style="margin: 0 0 6px 0; color: #dc2626; font-size: 1rem; font-weight: 700;"><i class="fas fa-exclamation-triangle"></i> LƯU Ý QUAN TRỌNG:</h4>
+                <p style="margin: 0; font-size: 0.9rem; color: #991b1b; line-height: 1.5;">Lịch tàu, hoạt động làm muối, tham quan bè và chương trình tại Thiềng Liềng có thể thay đổi theo thời tiết, thủy triều và điều kiện vận hành. Du khách nên liên hệ xác nhận dịch vụ trước ngày khởi hành.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal for Place Details -->
+    <div id="place-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            <img src="3.jpg" alt="Place" id="modal-img" class="modal-banner">
+            <div class="modal-body">
+                <h3 id="modal-title" class="modal-title">Tên địa điểm</h3>
+                
+                <div class="modal-meta-grid">
+                    <div class="modal-meta-item">
+                        <i class="fas fa-tag"></i>
+                        <div>
+                            <strong>Phân loại</strong>
+                            <span id="modal-category">Ẩm thực</span>
+                        </div>
+                    </div>
+                    <div class="modal-meta-item">
+                        <i class="fas fa-money-bill"></i>
+                        <div>
+                            <strong>Giá tham khảo</strong>
+                            <span id="modal-price">10.000đ - 50.000đ</span>
+                        </div>
+                    </div>
+                    <div class="modal-meta-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>Địa chỉ</strong>
+                            <span id="modal-address">Đảo Thạnh An</span>
+                        </div>
+                    </div>
+                    <div class="modal-meta-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <strong>Liên hệ</strong>
+                            <span id="modal-phone">Không có</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="modal-desc" class="modal-desc">
+                    Mô tả chi tiết về địa điểm này sẽ hiển thị ở đây...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+      <footer class="subpage-footer">
+    <div class="subpage-footer-content">
+      <p>© 2026 Công trình Mùa hè Xanh UEL - Đảo Thạnh An. Bản quyền thuộc về Đội hình Sắc màu Văn hóa.</p>
+    </div>
+  </footer>
+
+    <!-- SCRIPTS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="thanh_an_geo.js"></script>
+    <script>
+        // --- 1. FIREBASE CONFIG ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtKb9xhGcgQI1tCJr9VulHsdzoeNvsC_4",
+            authDomain: "cttnyouthuel2526.firebaseapp.com",
+            projectId: "cttnyouthuel2526",
+            storageBucket: "cttnyouthuel2526.firebasestorage.app",
+            messagingSenderId: "1018178134599",
+            appId: "1:1018178134599:web:d40715d06886c723350762"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // --- 2. DRIVE IMAGE CONVERTER ---
+        function driveToImg(url) {
+            if (!url) return '3.jpg';
+            var m = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([^&]+)/);
+            return m ? 'https://lh3.googleusercontent.com/d/' + m[1] : url;
+        }
+
+        // --- 3. TAB SWITCHING LOGIC ---
+        let mapInitialized = false;
+        let theMap = null;
+        
+        function switchTab(tabId) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.tab-btn[data-target="${tabId}"]`).classList.add('active');
+            
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            // Update URL hash
+            history.pushState(null, null, `?tab=${tabId}`);
+
+            // Initialize map if switching to map tab
+            if (tabId === 'tab-kham-pha' && !mapInitialized) {
+                initMap();
+                loadPlacesFromFirebase();
+                mapInitialized = true;
+            }
+        }
+
+        // --- 4. ITINERARY SWITCH LOGIC ---
+        function switchItinerary(type) {
+            document.querySelectorAll('.iti-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.itinerary-view').forEach(view => view.classList.remove('active'));
+            document.getElementById(`iti-${type}`).classList.add('active');
+        }
+
+        // --- 5. MAP & FIREBASE LOGIC ---
+        let allPlaces = [];
+        let markers = [];
+
+        function initMap() {
+            theMap = L.map('map', {
+                center: [10.515, 106.965],
+                zoom: 12,
+                minZoom: 10,
+                maxZoom: 18,
+                maxBoundsViscosity: 0.8
+            });
+
+            // Satellite Layer (Esri)
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri'
+            }).addTo(theMap);
+
+            // Real Red Administrative Boundary for Thanh An from GeoJSON
+            if (typeof thanhAnGeoData !== 'undefined') {
+                var geoLayer = L.geoJSON(thanhAnGeoData, {
+                    style: {
+                        color: '#ff2222',
+                        weight: 3.5,
+                        fillColor: 'rgba(2, 132, 199, 0.15)',
+                        fillOpacity: 0.15,
+                        interactive: false
+                    }
+                }).addTo(theMap);
+
+                var bounds = geoLayer.getBounds();
+                theMap.fitBounds(bounds, { padding: [18, 18] });
+                theMap.setMaxBounds(bounds.pad(0.25));
+            }
+        }
+
+        function getCategoryLabel(cat) {
+            const map = { 'sightseeing': 'Tham quan', 'food': 'Ẩm thực', 'accommodation': 'Lưu trú' };
+            return map[cat] || cat;
+        }
+        function getCategoryIcon(cat) {
+            const map = { 'sightseeing': 'fa-camera', 'food': 'fa-utensils', 'accommodation': 'fa-bed' };
+            return map[cat] || 'fa-map-marker-alt';
+        }
+
+        function loadPlacesFromFirebase() {
+            db.collection("places").get().then((querySnapshot) => {
+                allPlaces = [];
+                querySnapshot.forEach((doc) => {
+                    allPlaces.push({ id: doc.id, ...doc.data() });
+                });
+                renderPlaces(allPlaces);
+                
+                // Check if specific place opened via URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const placeId = urlParams.get('placeId');
+                if (placeId) {
+                    const place = allPlaces.find(p => p.id === placeId);
+                    if (place) openModal(place);
+                }
+            }).catch((error) => {
+                console.log("Error getting documents: ", error);
+                document.getElementById('places-grid').innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:red;">Lỗi tải dữ liệu.</div>';
+            });
+        }
+
+        function renderPlaces(places) {
+            const grid = document.getElementById('places-grid');
+            grid.innerHTML = '';
+            
+            // Clear map markers
+            markers.forEach(m => theMap.removeLayer(m));
+            markers = [];
+
+            if(places.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 20px;">Không tìm thấy địa điểm phù hợp.</div>';
+                return;
+            }
+
+            places.forEach(place => {
+                const imgUrl = driveToImg(place.image || place.images?.[0]);
+                const catLabel = getCategoryLabel(place.category);
+                const catIcon = getCategoryIcon(place.category);
+                
+                // DOM Card
+                const card = document.createElement('div');
+                card.className = 'place-card';
+                card.onclick = () => openModal(place);
+                card.innerHTML = `
+                    <div class="place-img-wrapper">
+                        <img src="${imgUrl}" alt="${place.name}" class="place-img" onerror="this.src='3.jpg'">
+                        <span class="place-tag"><i class="fas ${catIcon}"></i> ${catLabel}</span>
+                    </div>
+                    <div class="place-info">
+                        <h3 class="place-title">${place.name}</h3>
+                        ${place.price ? `<div class="place-meta"><i class="fas fa-tag"></i> <span>${place.price}</span></div>` : ''}
+                        ${place.address ? `<div class="place-meta"><i class="fas fa-map-marker-alt"></i> <span>${place.address}</span></div>` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+
+                // Map Marker
+                if (place.lat && place.lng) {
+                    const marker = L.marker([place.lat, place.lng]).addTo(theMap)
+                        .bindPopup(`<b>${place.name}</b><br>${catLabel}`);
+                    markers.push(marker);
+                }
+            });
+        }
+
+        // Filter Logic
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                const type = e.target.dataset.type;
+                if (type === 'all') {
+                    renderPlaces(allPlaces);
+                } else {
+                    const filtered = allPlaces.filter(p => p.category === type);
+                    renderPlaces(filtered);
+                }
+            });
+        });
+
+        // --- 6. MODAL LOGIC ---
+        function openModal(place) {
+            const modal = document.getElementById('place-modal');
+            
+            document.getElementById('modal-img').src = driveToImg(place.image || place.images?.[0]);
+            document.getElementById('modal-title').textContent = place.name;
+            document.getElementById('modal-desc').innerHTML = place.description ? place.description.replace(/\n/g, '<br>') : 'Chưa có mô tả chi tiết.';
+            
+            document.getElementById('modal-category').textContent = getCategoryLabel(place.category);
+            document.getElementById('modal-price').textContent = place.price || 'Đang cập nhật';
+            document.getElementById('modal-address').textContent = place.address || 'Đảo Thạnh An';
+            document.getElementById('modal-phone').textContent = place.phone || 'Không có';
+            
+            modal.classList.add('active');
+            
+            // Update URL parameters without reloading
+            const urlParams = new URLSearchParams(window.location.search);
+            urlParams.set('tab', 'tab-kham-pha');
+            urlParams.set('placeId', place.id);
+            history.pushState(null, null, `?${urlParams.toString()}`);
+        }
+
+        function closeModal() {
+            document.getElementById('place-modal').classList.remove('active');
+            
+            // Remove placeId from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            urlParams.delete('placeId');
+            history.pushState(null, null, `?${urlParams.toString()}`);
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('place-modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // --- 7. INIT ON LOAD ---
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialTab = urlParams.get('tab');
+            const placeId = urlParams.get('placeId');
+            
+            if (placeId || initialTab === 'tab-kham-pha') {
+                switchTab('tab-kham-pha');
+            } else if (initialTab) {
+                switchTab(initialTab);
+            }
+        });
+
+    </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="home.js?v=78"></script>
+</body>
+</html>

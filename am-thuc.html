@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ẩm thực - Xã Đảo Thạnh An</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="home.css?v=78">
+  
+  <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #f59e0b;
+      --text-dark: #1a2332;
+      --text-medium: #4a5568;
+      --bg-light: #f0f5fb;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 8px rgba(13,148,136,0.08);
+      --transition: 0.3s ease;
+    }
+    
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-light); margin: 0; }
+    
+    
+    
+    
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+    .food-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px;
+    }
+
+    .food-card {
+      background: white; border-radius: var(--radius-md); overflow: hidden;
+      box-shadow: var(--shadow-sm); transition: var(--transition);
+    }
+    .food-card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+    .food-img { width: 100%; height: 220px; object-fit: cover; }
+    .food-info { padding: 20px; }
+    .food-title { font-size: 1.25rem; margin: 0 0 10px 0; color: var(--text-dark); }
+    .food-price { color: var(--accent); font-weight: 600; font-size: 1.1rem; margin-bottom: 10px; }
+    .food-contact { font-size: 0.9rem; color: var(--text-medium); margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <img src="logo.png" alt="Logo" class="logo-img">
+        
+      </div>
+                        <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="tong-quan.html">Giới thiệu chung</a></li>
+        <li><a href="cam-nang.html">Cẩm nang du lịch</a></li>
+        <li><a href="cam-nang-so.html">Cẩm nang số</a></li>
+        <li><a href="hinh-anh.html">Hình ảnh</a></li>
+        <li><a href="index.html#lien-he">Liên hệ</a></li>
+      </ul>
+      <div class="nav-right-actions">
+        <button class="lang-toggle-btn" onclick="toggleLang()"><i class="fas fa-globe"></i> <span>EN</span></button>
+        <button class="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-banner">
+    <h1>Khám phá Ẩm thực</h1>
+    
+  </div>
+
+  <div class="container">
+    <h2 style="text-align: center; margin-bottom: 40px; color: var(--text-dark);">Đặc sản Thạnh An</h2>
+    <div class="food-grid" id="food-grid">
+      <p style="text-align: center; width: 100%;">Đang tải dữ liệu...</p>
+    </div>
+  </div>
+
+        <footer class="subpage-footer">
+    <div class="subpage-footer-content">
+      <p>© 2026 Công trình Mùa hè Xanh UEL - Đảo Thạnh An. Bản quyền thuộc về Đội hình Sắc màu Văn hóa.</p>
+    </div>
+  </footer>
+
+  <script>
+    firebase.initializeApp({
+      apiKey: "AIzaSyAtKb9xhGcgQI1tCJr9VulHsdzoeNvsC_4",
+      authDomain: "cttnyouthuel2526.firebaseapp.com",
+      projectId: "cttnyouthuel2526",
+      storageBucket: "cttnyouthuel2526.firebasestorage.app",
+      messagingSenderId: "1018178134599",
+      appId: "1:1018178134599:web:d40715d06886c723350762"
+    });
+    const db = firebase.firestore();
+
+    function driveToImg(url) {
+      if (!url) return 'https://via.placeholder.com/400x300?text=Food';
+      var m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      return m ? 'https://lh3.googleusercontent.com/d/' + m[1] : url;
+    }
+
+    db.collection('places').where('type', '==', 'an-uong').get().then(snapshot => {
+      const grid = document.getElementById('food-grid');
+      grid.innerHTML = '';
+      if(snapshot.empty) { grid.innerHTML = '<p>Chưa có dữ liệu ẩm thực.</p>'; return; }
+      
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        grid.innerHTML += `
+          <div class="food-card">
+            <img src="${driveToImg(data.image)}" alt="${data.name}" class="food-img">
+            <div class="food-info">
+              <h3 class="food-title">${data.name}</h3>
+              <div class="food-price"><i class="fas fa-tag"></i> ${data.price || 'Liên hệ'}</div>
+              <p style="color:var(--text-medium); font-size:0.95rem">${data.description || ''}</p>
+              <div class="food-contact">
+                <i class="fas fa-phone"></i> ${data.contact || 'Đang cập nhật'}<br>
+                <i class="fas fa-map-marker-alt"></i> ${data.address || 'Trên đảo'}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    });
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="home.js?v=78"></script>
+</body>
+</html>
